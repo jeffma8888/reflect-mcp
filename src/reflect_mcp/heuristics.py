@@ -220,6 +220,29 @@ def _contains_ci(value: str, line: str) -> bool:
 _DECIMAL_COMMA_RE = re.compile(r"(?<![\d.,])(?:\d{1,3}(?:\.\d{3})+|\d+),\d{2}(?!\d)(?!,\d)")
 
 
+# A sign mark touching the amount: "-120.00", "−120.00", "-$120.00", "$-120.00",
+# or accounting "(120.00)" / "($120.00)" closed right after the digits. The mark
+# must not follow a letter/digit, so "INV-120.00" and "2024-120.00" stay positive;
+# a spaced separator ("Total - 120.00") is not a sign. \Z, not $, so a mark on
+# the previous line ("-\n120.00") never reaches across the newline.
+_SIGN_PREFIX_RE = re.compile(r"(?<![A-Za-z0-9])(?:[-\u2212][$€£]?|[$€£][-\u2212]|(\()[$€£]?)\Z")
+
+
+def _sign(text: str, start: int, end: int) -> int:
+    """-1 when the amount token text[start:end] carries a negative mark, else 1.
+
+    Credit notes and refunds print negatives; reading the token's digits alone
+    would let a dropped sign ground silently and send a correct negative to review.
+    Only a short window before the token is scanned: the longest mark ("-$", "($") is 2 chars.
+    """
+    m = _SIGN_PREFIX_RE.search(text, max(0, start - 3), start)
+    if m is None:
+        return 1
+    if m.group(1) and text[end:end + 1] != ")":
+        return 1
+    return -1
+
+
 def _amount_value(raw: str) -> float:
     """Value of a 2-decimal money token in either US ("1,234.03") or EU ("1.234,03") form.
 
@@ -239,13 +262,15 @@ def _find_number_span(value: float, text: str) -> ProvenanceSpan | None:
     """
     comma = list(_DECIMAL_COMMA_RE.finditer(text))
     for m in comma:
-        if abs(_amount_value(m.group()) - value) < 0.005:
+        signed = _sign(text, m.start(), m.end()) * _amount_value(m.group())
+        if abs(signed - value) < 0.005:
             return ProvenanceSpan(start=m.start(), end=m.end())
     for m in re.finditer(r"\d[\d,]*\.?\d*", text):
         if any(c.start() <= m.start() < c.end() for c in comma):
             continue  # a piece of "1.234,03" is not the number 1.234
         try:
-            if abs(float(m.group().replace(",", "")) - value) < 0.005:
+            signed = _sign(text, m.start(), m.end()) * float(m.group().replace(",", ""))
+            if abs(signed - value) < 0.005:
                 return ProvenanceSpan(start=m.start(), end=m.end())
         except ValueError:
             continue
@@ -256,7 +281,7 @@ def _labelled_amounts(text: str, role: str) -> list[float]:
     """Distinct numbers the source labels for *role*, in first-occurrence order."""
     values: list[float] = []
     for m in _LABELLED_AMOUNT_RES[role].finditer(text):
-        value = _amount_value(m.group(1))
+        value = _sign(text, m.start(1), m.end(1)) * _amount_value(m.group(1))
         if value not in values:
             values.append(value)
     return values

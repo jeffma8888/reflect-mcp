@@ -159,6 +159,9 @@ tool surface, small deps, MIT, publication-safe.
 | 139 | Retire the machine-path guard's `EXEMPT`: concatenate test_iter80's fragments, drop its hard-coded owner token (remote-derived check generalises it) (iter-117 A1; 2 exemption pins) | Med | Low | QUEUED |
 | 140 | tools/list drops 40 auto pydantic schema `title`s (7454→6486 B per session; property named `title` survives) (iter-117 B2; 6 digest pins) | Low | Low | QUEUED |
 | 141 | README §9 names the suite-wide autouse conftest fixtures + `real_retry_delay` opt-out, AST-pinned to conftest (iter-118 B1; 0 red) | Low | Low | QUEUED |
+| 142 | Credit notes verify: an amount's sign must match the source (`-120.00`, `−`, `(120.00)`, `-$`), so a dropped minus is flagged and a correct negative passes; derived golden coverage (iter-119 B1; 0 red, eval unchanged) | High | Low | DONE (iter 119) |
+| 143 | README §5/§10 + `cli._line_processor` docstring state the real client-lifetime rule (CLI per-thread vs MCP locked per-role memo) after iter 118; drift test (iter-119 A1; 0 pins) | Med | Low | QUEUED |
+| 144 | PRODUCT.md status hygiene: #44 NEXT is already closed on HEAD (3/3 caught); ledger iters 15/16/63/79 lack a DONE row (iter-119 A3) | Low | Low | QUEUED |
 
 ## Done ledger
 
@@ -242,3 +245,4 @@ tool surface, small deps, MIT, publication-safe.
 - iter 116 — Tests drop hard-coded checkout `cwd`/`env`, so the suite passes on any clone/CI; a guard keeps paths out
 - iter 117 — Suite no longer sleeps the real 0.5 s retry back-off in-process (~110→75 s); product delay unchanged
 - iter 118 — MCP tools reuse one locked provider client per role (20 extracts: 40 → 2 builds); no build race
+- iter 119 — Credit notes verify: amount sign must match the source; dropped minus flagged, correct negative ok

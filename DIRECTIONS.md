@@ -1,6 +1,16 @@
 # Foundry directions
 
 foundry directions -- reflect-mcp
+  iter-119
+    lenses: unknown
+    - Candidate A1 -- Client sharing: the CLI's reason for one pipeline per thread contradicts the iter-118 MCP memo, which shares one client per role across threads. Write the actual rule down once, in §10.
+    - Candidate A2 -- The contributor on-ramp is true. The Makefile header says it "Uses `uv` if present", but no recipe calls uv, and `make install` fails in the repo's own uv-built venv.
+    - Candidate A3 -- PRODUCT.md roadmap stops reporting stale statuses: #44's "NEXT" is already closed, and 4 shipped iterations have no DONE row. A two-way table⇔ledger check keeps them aligned.
+    - Candidate B1 -- Credit notes and refunds verify: an extracted amount's sign must match the source, so a dropped minus is no longer a silent `ok` and a correct negative is no longer a false alarm
+    - Candidate B2 -- Document-level date order: a numeric invoice date read in the day/month order that another date on the same page rules out is penalized (roadmap #110)
+    - Candidate B3 -- Currency-role grounding: the ISO code written on the labelled total / amount-due line must match `currency` (roadmap #109)
+    winner: B1
+    ship: pending (not yet decided)
   iter-118
     lenses: performance-and-throughput, narrative-and-docs
     - Candidate A1 -- The MCP server builds one provider client per role for its lifetime, not new SDK clients and a new connection pool on every tool call (roadmap #27, memo remainder)
@@ -10,7 +20,7 @@ foundry directions -- reflect-mcp
     - Candidate B2 -- README "Repository layout" lists the files that actually exist in `src/reflect_mcp/`, pinned two-way (roadmap #93, third pitch)
     - Candidate B3 -- README §5 exit-code line says an out-of-range threshold is exit 3 (envelope), not 2, checked by running the CLI (roadmap #133)
     winner: A1
-    ship: pending (not yet decided)
+    ship: PUSHED b3db6b4
   iter-117
     lenses: unknown
     - Candidate A1 -- Retire the machine-path guard's only exemption: spell iter80's fragments by concatenation, delete the hard-coded owner token, and drop `EXEMPT`
@@ -810,4 +820,4 @@ foundry directions -- reflect-mcp
     - Candidate B3 -- Eval as a console-script verb: `reflect-mcp eval`
     winner: B1
     ship: PUSHED 78ab8ff
-81 scouted iterations
+82 scouted iterations
