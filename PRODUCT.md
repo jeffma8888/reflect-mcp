@@ -174,6 +174,9 @@ tool surface, small deps, MIT, publication-safe.
 | 154 | Terminal `pipeline.error` log record (trace_id, error_type, failed_stage; never `str(exc)`) so a log consumer sees how every failed run ended (iter-122 A2; 3 src lines, 0 red) | Med | Low | QUEUED |
 | 155 | `pipeline.extract`: merge the two back-to-back `try/except: _tag; raise` blocks into one (net −4 lines; tags a `generate.done` log failure too); land before/with #154 (iter-122 B2; 0 red) | Low | Low | QUEUED |
 | 156 | Re-verify lineage: `validate` of a stored envelope logs its str `trace_id` as `source_trace_id` on `validate.start` (CLI single/batch, MCP); keep cli.py at 306 lines (iter-122 A3) | Med | Low | QUEUED |
+| 157 | Provider calls get an explicit 120 s per-attempt request timeout (`Anthropic`/`OpenAI` built with `timeout=`; SDK default 600 s), so a stalled endpoint holds one call ≤ ~6 min, not ~30 (iter-123 B1; 3 pin reds re-specced, eval unchanged) | High | Low | DONE (iter 123) |
+| 158 | Opt-in `--fast-review`: skip the paid Critic once one committed field is already heuristics-doomed (7/13 golden rows; 26 → 19 calls); needs a golden row where only the Critic flags a 2nd wrong field (iter-123 B2; trust-sensitive) | Med | Med | QUEUED |
+| 159 | Critic prompt's candidate-extraction block as compact JSON (`separators=(",", ":")`, −0.9% Critic input bytes; 2 prompt-rebuild test helpers change) (iter-123 B3) | Low | Low | QUEUED |
 
 ## Done ledger
 
@@ -261,3 +264,4 @@ tool surface, small deps, MIT, publication-safe.
 - iter 120 — Shipping/fee/discount lines reconcile in the arithmetic check; correct invoices with them verify ok
 - iter 121 — Error rows/MCP error envelopes carry the failed run's `trace_id`, joining them to stderr logs
 - iter 122 — A foreign exception with a raising `trace_id` property is enveloped again (MCP + CLI never crash)
+- iter 123 — Anthropic/OpenAI calls time out at 120 s per attempt (was SDK 600 s): a stalled endpoint costs ≤ ~6 min

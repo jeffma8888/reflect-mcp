@@ -36,6 +36,9 @@ _DEFAULTS = {
     },
 }
 
+# Per-attempt SDK request timeout (s): bounds a stalled call; the SDK default is 600 s.
+_REQUEST_TIMEOUT_SECONDS = 120.0
+
 
 @runtime_checkable
 class LLMClient(Protocol):
@@ -66,7 +69,7 @@ class AnthropicClient:
     def __init__(self, model: str, max_tokens: int = 1024) -> None:
         self.model = model
         self.max_tokens = max_tokens
-        self._client = _require("anthropic", "Anthropic", "anthropic").Anthropic()
+        self._client = _require("anthropic", "Anthropic", "anthropic").Anthropic(timeout=_REQUEST_TIMEOUT_SECONDS)
 
     def complete(self, *, system: str, user: str) -> str:
         resp = self._client.messages.create(
@@ -82,7 +85,7 @@ class OpenAIClient:
     def __init__(self, model: str, max_tokens: int = 1024) -> None:
         self.model = model
         self.max_tokens = max_tokens
-        self._client = _require("openai", "OpenAI", "openai").OpenAI()
+        self._client = _require("openai", "OpenAI", "openai").OpenAI(timeout=_REQUEST_TIMEOUT_SECONDS)
 
     def complete(self, *, system: str, user: str) -> str:
         resp = self._client.chat.completions.create(

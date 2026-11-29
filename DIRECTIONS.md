@@ -1,6 +1,16 @@
 # Foundry directions
 
 foundry directions -- reflect-mcp
+  iter-123
+    lenses: unknown
+    - Candidate A1 -- pipeline.extract runs under one try/except instead of two, so a failed run is tagged in one place (net −4 lines, 0 red)
+    - Candidate A2 -- `_verify` has one "Critic didn't speak" branch instead of two copies of the neutral critique + `critic_ran=False` + `critic.skipped` (net −3 lines, 0 red)
+    - Candidate A3 -- One single-document CLI tail: `extract` and `validate` share `_run_single`, deleting the duplicated build/run/print/exit-code block (cli.py 306 → 291)
+    - Candidate B1 -- Provider calls get an explicit read timeout: a stalled endpoint costs one model call at most about 6 min, not 30 min
+    - Candidate B2 -- Skip the Critic once one committed field is already doomed: 7 of 13 golden Critic calls (54%) cannot change the status, so paid calls drop 26 → 19 (−27%)
+    - Candidate B3 -- The Critic's candidate-extraction block is sent as compact JSON: 13 B less per paid Critic call, identical content
+    winner: B1
+    ship: pending (not yet decided)
   iter-122
     lenses: integration-and-adoption, simplification-and-deletion
     - Candidate A1 -- OPERATOR pin: salvage() treats a raising `trace_id` property as absent, so every surface envelopes a foreign exception again instead of crashing
@@ -10,7 +20,7 @@ foundry directions -- reflect-mcp
     - Candidate B2 -- pipeline.extract: one try/except instead of two, so a run is tagged in one place (net −4 lines, 0 red)
     - Candidate B3 -- __main__.main: delete the unreachable trailing `server_main()` (−4 lines, 1 pin red)
     winner: A1
-    ship: pending (not yet decided)
+    ship: PUSHED 2e94ccc
   iter-121
     lenses: hardening/DX, integration-and-adoption
     - Candidate A1 -- The iter-120 adjustment reader stops missing real shipping/discount lines: a rate, count or weight before the amount no longer hides it, and a "Total incl. shipping" line is not counted as another charge
@@ -850,4 +860,4 @@ foundry directions -- reflect-mcp
     - Candidate B3 -- Eval as a console-script verb: `reflect-mcp eval`
     winner: B1
     ship: PUSHED 78ab8ff
-85 scouted iterations
+86 scouted iterations
