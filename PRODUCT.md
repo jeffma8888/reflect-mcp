@@ -166,6 +166,10 @@ tool surface, small deps, MIT, publication-safe.
 | 146 | CLI exit contract: a crash never exits 1 (= needs_review): >4300-digit int is invalid JSON (#134), unreadable `--file` exits 2 (#112), `_exit_with_verb` backstop exits 3 (iter-120 B1-B3; src +10/−5, 0 red) | Med | Low | QUEUED |
 | 147 | Residual credit-note sign forms: trailing `-`, ` CR`, U+2013/U+2012/fullwidth dashes, `-USD 120.00`; fold in `_sign` `(?<!\w)` NIT (iter-120 A2; 9 forms, 18 wrong outcomes) | Med | Med | QUEUED |
 | 148 | `Amount due: 0.00` stops vouching for a paid invoice's grand total when a `Total` label exists (iter-120 A3; 2/2 silent ok) | Med | Med | QUEUED |
+| 149 | Error envelopes from a started run carry its `trace_id` (CLI, batch rows, MCP extract/validate, `exc.trace_id`), joining failures to their stderr logs; pre-run errors carry none; follow-up: terminal `pipeline.error` log event (iter-121 B1; 6 pin reds re-specced, eval unchanged) | High | Low | DONE (iter 121) |
+| 150 | Adjustment reader hardening: line-scoped, skips subtotal/total role lines, last money token after label, so `Discount 15%: -18.00`, `Freight 12 kg`, `Total incl. shipping` stop false-alarming (iter-121 A1; 8/10 layouts, proto 0 red) | High | Low | QUEUED |
+| 151 | Golden-row pin paydown: test_iter119 module-level `== 13` collection abort + live-count/91.2% literal pins → `tests/_golden.py` derived constants; ship a real adjustment row inv-014 (iter-121 A2/A3; 47 reds today) | Med | Med | QUEUED |
+| 152 | `--mcp-config` under bedrock echoes `AWS_REGION`/`AWS_PROFILE` when set (never key/secret/token); bundle with #114 (iter-121 B2; 2 src lines, 0 red) | Low | Low | QUEUED |
 
 ## Done ledger
 
@@ -251,3 +255,4 @@ tool surface, small deps, MIT, publication-safe.
 - iter 118 — MCP tools reuse one locked provider client per role (20 extracts: 40 → 2 builds); no build race
 - iter 119 — Credit notes verify: amount sign must match the source; dropped minus flagged, correct negative ok
 - iter 120 — Shipping/fee/discount lines reconcile in the arithmetic check; correct invoices with them verify ok
+- iter 121 — Error rows/MCP error envelopes carry the failed run's `trace_id`, joining them to stderr logs

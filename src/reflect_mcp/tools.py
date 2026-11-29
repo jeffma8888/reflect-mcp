@@ -258,5 +258,5 @@ def validate_tool(
             text, invoice
         )
     except Exception as exc:  # noqa: BLE001 - the envelope is the contract, not a traceback
-        return _error(str(exc))
+        return {**_error(str(exc)), **pipeline_module.salvage(exc)}
     return _with_raise_note(result.model_dump(), raise_note)

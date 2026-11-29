@@ -282,7 +282,7 @@ def run_validate_from_args(args: argparse.Namespace) -> int:
 
     from pydantic import ValidationError  # noqa: PLC0415
 
-    from reflect_mcp.pipeline import build_default_pipeline  # noqa: PLC0415
+    from reflect_mcp.pipeline import build_default_pipeline, salvage  # noqa: PLC0415
     from reflect_mcp.schema import InvoiceData  # noqa: PLC0415
 
     try:
@@ -295,8 +295,8 @@ def run_validate_from_args(args: argparse.Namespace) -> int:
         pipeline_kwargs = _build_pipeline_kwargs(args)
         pipeline = build_default_pipeline(**pipeline_kwargs, generator_enabled=False)
         result = pipeline.validate(text, data)
-    except Exception as exc:  # noqa: BLE001
-        print(_error_json(str(exc)))
+    except Exception as exc:  # noqa: BLE001 - a started run's error carries its ``trace_id``
+        print(_error_json(str(exc), salvage(exc)))
         return 3
 
     print(json.dumps(result.model_dump(), indent=2))

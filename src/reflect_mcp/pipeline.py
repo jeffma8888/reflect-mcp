@@ -26,15 +26,34 @@ from reflect_mcp.schema import (
 
 
 def salvage(exc: BaseException) -> dict[str, Any]:
-    """The extra error-envelope keys for *exc*: ``{"data": ...}`` or ``{}``.
+    """The extra error-envelope keys for *exc*: ``data`` and/or ``trace_id``.
 
     Only a `CriticError` raised by `extract` carries the (unverified) Generator
     extraction; `isinstance` keeps any foreign exception that happens to have a
-    ``.data`` attribute out of the envelope.
+    ``.data`` attribute out of the envelope. ``trace_id`` is present only when a
+    run started and tagged the exception (`_tag`) -- the `str` check ignores a
+    foreign attribute of the same name -- so an error row joins to its log lines.
     """
+    extra: dict[str, Any] = {}
     if isinstance(exc, CriticError) and exc.data is not None:
-        return {"data": exc.data}
-    return {}
+        extra["data"] = exc.data
+    trace_id = getattr(exc, "trace_id", None)
+    if isinstance(trace_id, str):
+        extra["trace_id"] = trace_id
+    return extra
+
+
+def _tag(exc: BaseException, trace_id: str) -> None:
+    """Best-effort: stamp the run's *trace_id* on an exception escaping a run.
+
+    The caller re-raises the same object, so the library contract (type, call
+    count) is untouched; an exception type that refuses attributes (``__slots__``,
+    a read-only property) simply stays untagged rather than being masked.
+    """
+    try:
+        exc.trace_id = trace_id  # type: ignore[attr-defined]
+    except Exception:  # noqa: BLE001 - an exception type that refuses attributes stays untagged
+        pass
 
 
 class ReflectivePipeline:
@@ -55,7 +74,11 @@ class ReflectivePipeline:
         trace_id = new_trace_id()
         log_stage("generate.start", trace_id, input_chars=len(text))
 
-        data = self.generator.generate(text, trace_id=trace_id)
+        try:
+            data = self.generator.generate(text, trace_id=trace_id)
+        except Exception as exc:
+            _tag(exc, trace_id)
+            raise
         log_stage(
             "generate.done",
             trace_id,
@@ -64,15 +87,21 @@ class ReflectivePipeline:
 
         try:
             return self._verify(text, data, trace_id)
-        except CriticError as exc:  # keep the paid extraction: re-verify it, don't re-extract
-            exc.data = data.model_dump()
+        except Exception as exc:
+            if isinstance(exc, CriticError):  # keep the paid extraction: re-verify, don't re-extract
+                exc.data = data.model_dump()
+            _tag(exc, trace_id)
             raise
 
     def validate(self, text: str, data: InvoiceData) -> ExtractionResult:
         """Run Critic + heuristics + gate on pre-extracted data, skipping the Generator."""
         trace_id = new_trace_id()
         log_stage("validate.start", trace_id, input_chars=len(text))
-        return self._verify(text, data, trace_id)
+        try:
+            return self._verify(text, data, trace_id)
+        except Exception as exc:
+            _tag(exc, trace_id)
+            raise
 
     def _verify(self, text: str, data: InvoiceData, trace_id: str) -> ExtractionResult:
         """Shared verification path: heuristics → critique → gate.

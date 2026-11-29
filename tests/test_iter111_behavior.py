@@ -279,7 +279,8 @@ def test_eb5_cli_single_doc_envelope_and_pipe(doc):
         rc, out, _ = _main(["extract", "--file", doc])
     assert rc == 3
     env = json.loads(out)  # exactly one JSON object on stdout
-    assert set(env) == {"status", "error_message", "data"}
+    assert set(env) == {"status", "error_message", "data", "trace_id"}  # iter 121: + trace_id
+    assert isinstance(env["trace_id"], str) and env["trace_id"]
     assert env["status"] == "error"
     assert env["error_message"] == CRITIC_MSG
     assert env["data"] == GDICT
@@ -310,7 +311,8 @@ def test_eb6_batch_error_row_carries_data_id_first():
     assert [r["id"] for r in rows] == ["a", "b", "c"]
     b = rows[1]
     assert list(b)[0] == "id"
-    assert set(b) == {"id", "data", "status", "error_message"}
+    assert set(b) == {"id", "data", "status", "error_message", "trace_id"}  # iter 121: + trace_id
+    assert isinstance(b["trace_id"], str) and b["trace_id"]
     assert b["status"] == "error" and b["error_message"] == CRITIC_MSG
     assert b["data"] == GDICT
     assert rc == 3  # pre-change exit code for the same script (measured)

@@ -1,6 +1,16 @@
 # Foundry directions
 
 foundry directions -- reflect-mcp
+  iter-121
+    lenses: hardening/DX, integration-and-adoption
+    - Candidate A1 -- The iter-120 adjustment reader stops missing real shipping/discount lines: a rate, count or weight before the amount no longer hides it, and a "Total incl. shipping" line is not counted as another charge
+    - Candidate A2 -- Adding a golden row is affordable again: one dataset row currently breaks 47 tests in 21 files and aborts collection of a 27-test module
+    - Candidate A3 -- A golden-set edit can no longer abort the whole quality command: no test module asserts on the live dataset at import time
+    - Candidate B1 -- Every error row and MCP error carries the `trace_id` of the run that failed, so the failure joins to its stderr log records
+    - Candidate B2 -- `--mcp-config` for Bedrock carries `AWS_REGION`/`AWS_PROFILE`, so the pasted block reaches the region and account the operator actually uses
+    - Candidate B3 -- `extract --batch` output feeds `validate --batch` directly: Critic-failure rows (iter 111 `data`) re-verify in one pipe, without a hand-written join
+    winner: B1
+    ship: pending (not yet decided)
   iter-120
     lenses: new-capability
     - Candidate A1 -- Invoices with shipping, freight, fee or discount lines verify: the arithmetic check counts labelled adjustment lines, so a correct extraction is no longer sent to needs_review
@@ -10,7 +20,7 @@ foundry directions -- reflect-mcp
     - Candidate B2 -- An unreadable `--file` (a directory, or no permission) exits 2 with one `Error:` line, not a traceback with rc 1 (roadmap #112, OSError half)
     - Candidate B3 -- An unexpected exception in a CLI verb exits 3 (pipeline error), never 1: a backstop in `_exit_with_verb` keeps the traceback but fixes the code
     winner: A1
-    ship: pending (not yet decided)
+    ship: PUSHED 5139a81
   iter-119
     lenses: unknown
     - Candidate A1 -- Client sharing: the CLI's reason for one pipeline per thread contradicts the iter-118 MCP memo, which shares one client per role across threads. Write the actual rule down once, in §10.
@@ -830,4 +840,4 @@ foundry directions -- reflect-mcp
     - Candidate B3 -- Eval as a console-script verb: `reflect-mcp eval`
     winner: B1
     ship: PUSHED 78ab8ff
-83 scouted iterations
+84 scouted iterations

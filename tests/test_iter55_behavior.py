@@ -132,6 +132,15 @@ def _assert_envelope(result):
     assert isinstance(result["error_message"], str) and result["error_message"]
 
 
+def _assert_run_envelope(result):
+    """A started run's error envelope: the strict pair plus its str `trace_id` (iter 121)."""
+    assert isinstance(result, dict)
+    assert set(result) == {"status", "error_message", "trace_id"}, result
+    assert result["status"] == "error"
+    assert isinstance(result["error_message"], str) and result["error_message"]
+    assert isinstance(result["trace_id"], str) and result["trace_id"]
+
+
 def _critic_enabled(call_kwargs) -> bool:
     return call_kwargs.get("critic_enabled", True)
 
@@ -317,7 +326,7 @@ class TestEB6ExtractFailureEnvelope:
         _install(monkeypatch, Recorder(gen_responses=[GARBAGE] * 4,
                                        critic_responses=[critique_all(0.9, 0.9)]))
         result = tools.extract_tool(SOURCE)
-        _assert_envelope(result)
+        _assert_run_envelope(result)
         # Reference: drive the same Generator directly to capture str(exc).
         gen = Generator(ScriptedLLMClient([GARBAGE] * 4), max_retries=0)
         with pytest.raises(GeneratorError) as exc_info:
@@ -361,7 +370,7 @@ class TestEB7ValidateFailureEnvelope:
         _install(monkeypatch, Recorder(
             critic_client=_RaisingClient(RuntimeError("provider exploded"))))
         result = tools.validate_tool(SOURCE, dict(CORRECT_EXTRACTION))
-        _assert_envelope(result)
+        _assert_run_envelope(result)
         # Reference: same pipeline driven directly.
         ref = ReflectivePipeline(
             Generator(ScriptedLLMClient([])),
@@ -378,7 +387,7 @@ class TestEB7ValidateFailureEnvelope:
         assert isinstance(result, dict)
         assert result["status"] in ("ok", "needs_review", "error")
         if result["status"] == "error":
-            _assert_envelope(result)
+            _assert_run_envelope(result)
 
 
 # ---------------------------------------------------------------------------
