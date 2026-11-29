@@ -31,13 +31,17 @@ def salvage(exc: BaseException) -> dict[str, Any]:
     Only a `CriticError` raised by `extract` carries the (unverified) Generator
     extraction; `isinstance` keeps any foreign exception that happens to have a
     ``.data`` attribute out of the envelope. ``trace_id`` is present only when a
-    run started and tagged the exception (`_tag`) -- the `str` check ignores a
-    foreign attribute of the same name -- so an error row joins to its log lines.
+    run started and tagged the exception (`_tag`), so an error row joins to its
+    log lines; the `str` check ignores a foreign attribute of the same name, and
+    a read that raises counts as absent so the tools still never raise.
     """
     extra: dict[str, Any] = {}
     if isinstance(exc, CriticError) and exc.data is not None:
         extra["data"] = exc.data
-    trace_id = getattr(exc, "trace_id", None)
+    try:
+        trace_id = getattr(exc, "trace_id", None)
+    except Exception:  # noqa: BLE001 - a raising trace_id read is treated as absent
+        trace_id = None
     if isinstance(trace_id, str):
         extra["trace_id"] = trace_id
     return extra

@@ -170,6 +170,10 @@ tool surface, small deps, MIT, publication-safe.
 | 150 | Adjustment reader hardening: line-scoped, skips subtotal/total role lines, last money token after label, so `Discount 15%: -18.00`, `Freight 12 kg`, `Total incl. shipping` stop false-alarming (iter-121 A1; 8/10 layouts, proto 0 red) | High | Low | QUEUED |
 | 151 | Golden-row pin paydown: test_iter119 module-level `== 13` collection abort + live-count/91.2% literal pins → `tests/_golden.py` derived constants; ship a real adjustment row inv-014 (iter-121 A2/A3; 47 reds today) | Med | Med | QUEUED |
 | 152 | `--mcp-config` under bedrock echoes `AWS_REGION`/`AWS_PROFILE` when set (never key/secret/token); bundle with #114 (iter-121 B2; 2 src lines, 0 red) | Low | Low | QUEUED |
+| 153 | Tools never raise again: `salvage()` treats a raising `trace_id` property as absent, so MCP extract/validate, CLI single and `--batch` envelope a foreign exception (exit 3) and a str `trace_id` still joins (iter-122 A1, OPERATOR pin; 3 src lines, 0 red, eval unchanged) | High | Low | DONE (iter 122) |
+| 154 | Terminal `pipeline.error` log record (trace_id, error_type, failed_stage; never `str(exc)`) so a log consumer sees how every failed run ended (iter-122 A2; 3 src lines, 0 red) | Med | Low | QUEUED |
+| 155 | `pipeline.extract`: merge the two back-to-back `try/except: _tag; raise` blocks into one (net −4 lines; tags a `generate.done` log failure too); land before/with #154 (iter-122 B2; 0 red) | Low | Low | QUEUED |
+| 156 | Re-verify lineage: `validate` of a stored envelope logs its str `trace_id` as `source_trace_id` on `validate.start` (CLI single/batch, MCP); keep cli.py at 306 lines (iter-122 A3) | Med | Low | QUEUED |
 
 ## Done ledger
 
@@ -256,3 +260,4 @@ tool surface, small deps, MIT, publication-safe.
 - iter 119 — Credit notes verify: amount sign must match the source; dropped minus flagged, correct negative ok
 - iter 120 — Shipping/fee/discount lines reconcile in the arithmetic check; correct invoices with them verify ok
 - iter 121 — Error rows/MCP error envelopes carry the failed run's `trace_id`, joining them to stderr logs
+- iter 122 — A foreign exception with a raising `trace_id` property is enveloped again (MCP + CLI never crash)

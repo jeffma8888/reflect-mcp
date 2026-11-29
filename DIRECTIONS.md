@@ -1,6 +1,16 @@
 # Foundry directions
 
 foundry directions -- reflect-mcp
+  iter-122
+    lenses: integration-and-adoption, simplification-and-deletion
+    - Candidate A1 -- OPERATOR pin: salvage() treats a raising `trace_id` property as absent, so every surface envelopes a foreign exception again instead of crashing
+    - Candidate A2 -- A failed run writes a terminal `pipeline.error` log record, so a log consumer keyed on `trace_id` sees how every run ended, not a run that just stops
+    - Candidate A3 -- Re-verify lineage: `validate` of a stored envelope logs that envelope's `trace_id` as `source_trace_id`, so a failed extract and its re-verification join
+    - Candidate B1 -- OPERATOR pin: salvage() treats a raising `trace_id` property as absent, so foreign exceptions are enveloped again
+    - Candidate B2 -- pipeline.extract: one try/except instead of two, so a run is tagged in one place (net −4 lines, 0 red)
+    - Candidate B3 -- __main__.main: delete the unreachable trailing `server_main()` (−4 lines, 1 pin red)
+    winner: A1
+    ship: pending (not yet decided)
   iter-121
     lenses: hardening/DX, integration-and-adoption
     - Candidate A1 -- The iter-120 adjustment reader stops missing real shipping/discount lines: a rate, count or weight before the amount no longer hides it, and a "Total incl. shipping" line is not counted as another charge
@@ -10,7 +20,7 @@ foundry directions -- reflect-mcp
     - Candidate B2 -- `--mcp-config` for Bedrock carries `AWS_REGION`/`AWS_PROFILE`, so the pasted block reaches the region and account the operator actually uses
     - Candidate B3 -- `extract --batch` output feeds `validate --batch` directly: Critic-failure rows (iter 111 `data`) re-verify in one pipe, without a hand-written join
     winner: B1
-    ship: pending (not yet decided)
+    ship: PUSHED 3b3e431
   iter-120
     lenses: new-capability
     - Candidate A1 -- Invoices with shipping, freight, fee or discount lines verify: the arithmetic check counts labelled adjustment lines, so a correct extraction is no longer sent to needs_review
@@ -840,4 +850,4 @@ foundry directions -- reflect-mcp
     - Candidate B3 -- Eval as a console-script verb: `reflect-mcp eval`
     winner: B1
     ship: PUSHED 78ab8ff
-84 scouted iterations
+85 scouted iterations
