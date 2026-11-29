@@ -162,6 +162,10 @@ tool surface, small deps, MIT, publication-safe.
 | 142 | Credit notes verify: an amount's sign must match the source (`-120.00`, `−`, `(120.00)`, `-$`), so a dropped minus is flagged and a correct negative passes; derived golden coverage (iter-119 B1; 0 red, eval unchanged) | High | Low | DONE (iter 119) |
 | 143 | README §5/§10 + `cli._line_processor` docstring state the real client-lifetime rule (CLI per-thread vs MCP locked per-role memo) after iter 118; drift test (iter-119 A1; 0 pins) | Med | Low | QUEUED |
 | 144 | PRODUCT.md status hygiene: #44 NEXT is already closed on HEAD (3/3 caught); ledger iters 15/16/63/79 lack a DONE row (iter-119 A3) | Low | Low | QUEUED |
+| 145 | Invoices with shipping/freight/fee/discount lines verify: arithmetic also accepts subtotal+tax+labelled adjustments (whole-word labels; either reading); derived golden coverage (iter-120 A1; 0 red, eval unchanged) | High | Low | DONE (iter 120) |
+| 146 | CLI exit contract: a crash never exits 1 (= needs_review): >4300-digit int is invalid JSON (#134), unreadable `--file` exits 2 (#112), `_exit_with_verb` backstop exits 3 (iter-120 B1-B3; src +10/−5, 0 red) | Med | Low | QUEUED |
+| 147 | Residual credit-note sign forms: trailing `-`, ` CR`, U+2013/U+2012/fullwidth dashes, `-USD 120.00`; fold in `_sign` `(?<!\w)` NIT (iter-120 A2; 9 forms, 18 wrong outcomes) | Med | Med | QUEUED |
+| 148 | `Amount due: 0.00` stops vouching for a paid invoice's grand total when a `Total` label exists (iter-120 A3; 2/2 silent ok) | Med | Med | QUEUED |
 
 ## Done ledger
 
@@ -246,3 +250,4 @@ tool surface, small deps, MIT, publication-safe.
 - iter 117 — Suite no longer sleeps the real 0.5 s retry back-off in-process (~110→75 s); product delay unchanged
 - iter 118 — MCP tools reuse one locked provider client per role (20 extracts: 40 → 2 builds); no build race
 - iter 119 — Credit notes verify: amount sign must match the source; dropped minus flagged, correct negative ok
+- iter 120 — Shipping/fee/discount lines reconcile in the arithmetic check; correct invoices with them verify ok

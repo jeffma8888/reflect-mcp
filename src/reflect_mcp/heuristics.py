@@ -116,13 +116,16 @@ _ROLE_LABELS = {
 # it, optionally currency-prefixed, written with exactly two decimals in US
 # ("1,234.03") or EU decimal-comma ("1.234,03") form. The strict money form keeps
 # IDs and quantities ("Order 12", "Total: 15") from labelling.
+_MONEY_TOKEN = (
+    # each form keeps its own bound: only the EU branch vetoes a trailing ",<digit>"
+    r"((?:\d{1,3}(?:,\d{3})+|\d+)\.\d{2}(?!\d)"
+    r"|(?:\d{1,3}(?:\.\d{3})+|\d+),\d{2}(?!\d)(?!,\d))"
+)
 _LABELLED_AMOUNT_RES = {
     role: re.compile(  # lookahead letters read off the labels, so none can be excluded
         _lookahead(re.sub(r"\(\?<!.*?\)|\(\?:|\)", "", labels).split("|"))
         + rf"(?<![a-z])(?:{labels})(?![a-z])[^\d\n]{{0,25}}?(?:[$€£]\s*)?"
-        # each form keeps its own bound: only the EU branch vetoes a trailing ",<digit>"
-        r"((?:\d{1,3}(?:,\d{3})+|\d+)\.\d{2}(?!\d)"
-        r"|(?:\d{1,3}(?:\.\d{3})+|\d+),\d{2}(?!\d)(?!,\d))",
+        + _MONEY_TOKEN,
         re.IGNORECASE,
     )
     for role, labels in _ROLE_LABELS.items()
@@ -285,6 +288,40 @@ def _labelled_amounts(text: str, role: str) -> list[float]:
         if value not in values:
             values.append(value)
     return values
+
+
+# Adjustment labels between subtotal and total. Charges add and discounts subtract,
+# whatever sign is printed ("Discount: -10.00" and "Discount: 10.00" mean the same
+# deduction), so the optional mark is consumed and the magnitude read. \w boundaries
+# keep "Coffee", "Feeder" and "éfee" from labelling a fee.
+_ADJUSTMENT_LABELS = (
+    (1, r"shipping|freight|delivery|handling|surcharge|fees?"),
+    (-1, r"discount|rebate"),
+)
+_ADJUSTMENT_RES = tuple(
+    (
+        sign,
+        re.compile(
+            rf"(?<!\w)(?:{labels})(?!\w)[^\d\n]{{0,25}}?(?:[$€£]\s*)?[-\u2212]?(?:[$€£]\s*)?"
+            + _MONEY_TOKEN,
+            re.IGNORECASE,
+        ),
+    )
+    for sign, labels in _ADJUSTMENT_LABELS
+)
+
+
+def _adjustments(text: str) -> float:
+    """Signed sum of the source's labelled charge (+) and discount (-) amounts; 0.0 when none.
+
+    Invoices with shipping, fee or discount lines total subtotal + tax + adjustments;
+    without this reading every such correct extraction fails arithmetic reconciliation.
+    """
+    return sum(
+        sign * _amount_value(m.group(1))
+        for sign, rx in _ADJUSTMENT_RES
+        for m in rx.finditer(text)
+    )
 
 
 def _check_party_role(value: str, text: str, report: HeuristicReport) -> None:
@@ -515,9 +552,13 @@ def run_heuristics(text: str, data: InvoiceData) -> HeuristicReport:
         if field == "invoice_date":
             _check_date(str(value), text, report)
 
-    # Arithmetic reconciliation: subtotal + tax should equal total.
+    # Arithmetic reconciliation: total should equal subtotal + tax, or subtotal + tax
+    # plus the source's labelled adjustments. Accepting either reading only removes
+    # false alarms (some layouts fold shipping into the subtotal); it never adds a flag.
     if data.subtotal is not None and data.tax is not None and data.total is not None:
-        if abs((data.subtotal + data.tax) - data.total) > _ARITHMETIC_TOLERANCE:
+        base = data.subtotal + data.tax
+        gap = min(abs(base + adj - data.total) for adj in (0.0, _adjustments(text)))
+        if gap > _ARITHMETIC_TOLERANCE:
             msg = f"subtotal({data.subtotal}) + tax({data.tax}) != total({data.total})"
             # The total is the most likely culprit; penalize it hard and leave the
             # components to their own grounding/critic signals rather than

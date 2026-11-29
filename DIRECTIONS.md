@@ -1,6 +1,16 @@
 # Foundry directions
 
 foundry directions -- reflect-mcp
+  iter-120
+    lenses: new-capability
+    - Candidate A1 -- Invoices with shipping, freight, fee or discount lines verify: the arithmetic check counts labelled adjustment lines, so a correct extraction is no longer sent to needs_review
+    - Candidate A2 -- Credit-note sign forms the iter-119 `_sign` helper still misses: trailing minus, CR suffix, en-dash and code-prefixed minus
+    - Candidate A3 -- "Amount due" stops vouching for a paid-invoice balance as the grand total
+    - Candidate B1 -- A >4300-digit JSON integer is "invalid JSON", not a traceback that kills `--batch` with exit 1 (roadmap #134)
+    - Candidate B2 -- An unreadable `--file` (a directory, or no permission) exits 2 with one `Error:` line, not a traceback with rc 1 (roadmap #112, OSError half)
+    - Candidate B3 -- An unexpected exception in a CLI verb exits 3 (pipeline error), never 1: a backstop in `_exit_with_verb` keeps the traceback but fixes the code
+    winner: A1
+    ship: pending (not yet decided)
   iter-119
     lenses: unknown
     - Candidate A1 -- Client sharing: the CLI's reason for one pipeline per thread contradicts the iter-118 MCP memo, which shares one client per role across threads. Write the actual rule down once, in §10.
@@ -10,7 +20,7 @@ foundry directions -- reflect-mcp
     - Candidate B2 -- Document-level date order: a numeric invoice date read in the day/month order that another date on the same page rules out is penalized (roadmap #110)
     - Candidate B3 -- Currency-role grounding: the ISO code written on the labelled total / amount-due line must match `currency` (roadmap #109)
     winner: B1
-    ship: pending (not yet decided)
+    ship: PUSHED 1d69733
   iter-118
     lenses: performance-and-throughput, narrative-and-docs
     - Candidate A1 -- The MCP server builds one provider client per role for its lifetime, not new SDK clients and a new connection pool on every tool call (roadmap #27, memo remainder)
@@ -820,4 +830,4 @@ foundry directions -- reflect-mcp
     - Candidate B3 -- Eval as a console-script verb: `reflect-mcp eval`
     winner: B1
     ship: PUSHED 78ab8ff
-82 scouted iterations
+83 scouted iterations
