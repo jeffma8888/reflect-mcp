@@ -49,9 +49,12 @@ _NUMERIC_FIELDS = {"subtotal", "tax", "total"}
 
 _ARITHMETIC_TOLERANCE = 0.02  # currency rounding slack
 
-# A stated rate on a tax line ("VAT 20%", "Tax (8.875%)"): label, a short non-digit
-# gap on the same line, then the number before `%`. "20 % VAT" is out of scope.
-_TAX_RATE_RE = re.compile(r"\b(?:tax|vat|gst)\b[^\d\n]{0,15}?(\d{1,2}(?:\.\d{1,3})?)\s*%", re.IGNORECASE)
+# A stated rate on a tax line ("VAT 20%", "Tax (8.875%)", "MwSt. 19 %", "TVA 20 %"):
+# label, a short non-digit gap on the same line, then the number before `%`.
+# "20 % VAT" is out of scope.
+_TAX_RATE_RE = re.compile(
+    r"\b(?:tax|vat|gst|tva|mwst|ust)\b[^\d\n]{0,15}?(\d{1,2}(?:\.\d{1,3})?)\s*%", re.IGNORECASE
+)
 
 # ISO 4217 shape only (no code list): `[A-Z]` is ASCII, used with `fullmatch`.
 _CURRENCY_CODE_RE = re.compile(r"[A-Z]{3}")
@@ -104,14 +107,25 @@ _DAY_FIRST_RE = re.compile(
 )
 _DATE_PATTERNS = (_ISO_DATE_RE, _NUMERIC_DATE_RE, _MONTH_FIRST_RE, _DAY_FIRST_RE)
 
-# Amount-role labels. The letter lookarounds stop a label matching inside a word
-# ("Internet" is not "net"); the `sub` lookbehinds keep "Sub-total" from also
-# counting as a total label.
+# Amount-role labels, English plus French/German (a locale-blind label list would
+# leave those invoices unchecked). The letter lookarounds stop a label matching
+# inside a word ("Internet" is not "net", "Must" is not "ust"); the `sub`/`sous`
+# lookbehinds keep "Sub-total" and "Sous-total" from also counting as a total label.
 _ROLE_LABELS = {
-    "subtotal": r"sub-?total|sub total|net",
-    "tax": r"tax|vat|gst",
-    "total": r"(?<!sub)(?<!sub-)(?<!sub )(?:grand total|amount due|total)",
+    "subtotal": (
+        r"sub-?total|sub total|net"
+        r"|nettobetrag|netto|zwischensumme|sous-total|sous total|total ht|montant ht"
+    ),
+    "tax": r"tax|vat|gst|tva|mwst|ust",
+    "total": (
+        r"(?<!sub)(?<!sub-)(?<!sub )(?<!sous-)(?<!sous )"
+        r"(?:grand total|amount due|total|montant ttc|gesamtbetrag|rechnungsbetrag|endbetrag|bruttobetrag)"
+    ),
 }
+# Per-role text that must not follow the label. "Total HT" (hors taxes) is the net
+# amount, so it must not vouch for the grand total; scoped to the total role so
+# "Net HT: 100.00" keeps labelling subtotal.
+_ROLE_LABEL_VETO = {"total": r"(?![ \t]*h\.?t(?![a-z]))"}
 # A labelled number sits on the label's line, at most 25 non-digit chars after
 # it, optionally currency-prefixed, written with exactly two decimals in US
 # ("1,234.03") or EU decimal-comma ("1.234,03") form. The strict money form keeps
@@ -124,7 +138,7 @@ _MONEY_TOKEN = (
 _LABELLED_AMOUNT_RES = {
     role: re.compile(  # lookahead letters read off the labels, so none can be excluded
         _lookahead(re.sub(r"\(\?<!.*?\)|\(\?:|\)", "", labels).split("|"))
-        + rf"(?<![a-z])(?:{labels})(?![a-z])[^\d\n]{{0,25}}?(?:[$€£]\s*)?"
+        + rf"(?<![a-z])(?:{labels})(?![a-z]){_ROLE_LABEL_VETO.get(role, '')}[^\d\n]{{0,25}}?(?:[$€£]\s*)?"
         + _MONEY_TOKEN,
         re.IGNORECASE,
     )

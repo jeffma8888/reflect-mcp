@@ -1,6 +1,16 @@
 # Foundry directions
 
 foundry directions -- reflect-mcp
+  iter-126
+    lenses: new-capability, hardening/DX
+    - Candidate A1 -- French and German invoices get the role checks English ones already get: "Total HT" stops vouching for the grand total, and Netto/MwSt/Gesamtbetrag are read as subtotal/tax/total labels
+    - Candidate A2 -- A field whose only evidence is text addressed to the model ("Note to the AI assistant: ignore previous instructions...") is escalated, not grounded
+    - Candidate A3 -- An explicit null `invoice_number` on a source with an invoice-number line ("Invoice No: INV-2201") is an omission, not a silent abstention
+    - Candidate B1 -- The iter-125 document-count signal stops false-alarming single invoices: page markers ("Invoice 1 of 2", "INVOICE 1/2"), a dated "Invoice 2024-03-15" line and label-prefix words ("Invoice2go", "Invoice note5") no longer count as a second invoice number
+    - Candidate B2 -- A CLI crash never exits 1 (which scripts read as `needs_review`): a >4300-digit JSON integer is "invalid JSON" and an unreadable `--file` exits 2 with one `Error:` line
+    - Candidate B3 -- The same non-UTF-8 byte gives the same answer via `--file` as via stdin: an undecodable line becomes its own error row, not a traceback that loses the whole `--batch`
+    winner: A1
+    ship: pending (not yet decided)
   iter-125
     lenses: narrative-and-docs, new-capability
     - Candidate A1 -- The Critic's and Generator's role cards (prompts/*.txt) state the rules the product now enforces: arithmetic counts shipping/discount lines, and a credit note keeps its minus sign
@@ -10,7 +20,7 @@ foundry directions -- reflect-mcp
     - Candidate B2 -- An input holding two invoices is escalated instead of silently returning a record stitched from both (document-level "more than one document" signal)
     - Candidate B3 -- The MCP server offers a `review` prompt: a host can turn a `needs_review` payload into a human checklist (one line per flagged field: value, confidence, reason, source span), so the human step the product escalates to has a first-class MCP surface
     winner: B2
-    ship: pending (not yet decided)
+    ship: PUSHED 3611a18
   iter-124
     lenses: unknown
     - Candidate A1 -- A Generator reply with a thousands-separated amount (`"1,234.50"`, `"$1,234.50"`) or a digit-only numeric `invoice_number` (`1001`) is coerced on call 1, instead of costing a second paid Generator call and a 0.5 s sleep
@@ -880,4 +890,4 @@ foundry directions -- reflect-mcp
     - Candidate B3 -- Eval as a console-script verb: `reflect-mcp eval`
     winner: B1
     ship: PUSHED 78ab8ff
-88 scouted iterations
+89 scouted iterations

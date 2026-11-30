@@ -188,6 +188,10 @@ tool surface, small deps, MIT, publication-safe.
 | 168 | MCP `review_extraction` prompt renders a needs_review payload as a human checklist, ending in a `validate` call; `hasattr(mcp, "prompt")` guard for 6 stub modules (iter-125 B3) | Med | Low | QUEUED |
 | 169 | `ReflectivePipeline`/`LLMClient` docstrings + README §6 state the shared-across-threads contract; concurrent-run test asserts no instance writes (iter-125 A3; 0 red) | Low | Low | QUEUED |
 | 170 | Makefile header stops claiming uv use (no recipe calls uv; `make install` fails in a uv venv); README §9 names `uv sync`/`uv run pytest -q` (iter-125 A2; re-pitch of iter-119 A2) | Low | Low | QUEUED |
+| 171 | French/German amount labels (`Total HT`/`Sous-total`/`TVA`/`Total TTC`, `Nettobetrag`/`MwSt`/`USt`/`Gesamtbetrag`) feed amount-role, tax-rate + omitted-total checks; `Total HT` never vouches for the total (iter-126 A1; 32/32 silent ok on derived golden, 0 red, eval unchanged) | High | Low | DONE (iter 126) |
+| 172 | Injection-only evidence: a field grounded only on a line addressed to the model ("ignore previous instructions", "note to the AI") is penalized; abstains if the value appears elsewhere (iter-126 A2; unprototyped) | Med | Med | QUEUED |
+| 173 | Explicit null `invoice_number` beside exactly one line-initial invoice-number label is an omission (reuses iter-125 reader; land after #174) (iter-126 A3) | Med | Low | QUEUED |
+| 174 | Doc-count regex hardening: `Invoice 1 of 2`/`INVOICE 1/2`, dated `Invoice 2024-03-15`, `Invoice2go`/`Invoice note5` stop counting as 2nd invoice (iter-126 B1; 8/8 false needs_review) | Med | Low | QUEUED |
 
 ## Done ledger
 
@@ -278,3 +282,4 @@ tool surface, small deps, MIT, publication-safe.
 - iter 123 — Anthropic/OpenAI calls time out at 120 s per attempt (was SDK 600 s): a stalled endpoint costs ≤ ~6 min
 - iter 124 — `--batch -c N` shares one pipeline across workers: 2 SDK clients per run, not 2·N
 - iter 125 — Two invoices in one input escalate to needs_review ("more than one document"), not a silent ok
+- iter 126 — French/German labels (`Total HT`, `TVA`, `MwSt`, `Gesamtbetrag`…) feed the amount checks: no silent ok
