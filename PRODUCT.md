@@ -192,6 +192,11 @@ tool surface, small deps, MIT, publication-safe.
 | 172 | Injection-only evidence: a field grounded only on a line addressed to the model ("ignore previous instructions", "note to the AI") is penalized; abstains if the value appears elsewhere (iter-126 A2; unprototyped) | Med | Med | QUEUED |
 | 173 | Explicit null `invoice_number` beside exactly one line-initial invoice-number label is an omission (reuses iter-125 reader; land after #174) (iter-126 A3) | Med | Low | QUEUED |
 | 174 | Doc-count regex hardening: `Invoice 1 of 2`/`INVOICE 1/2`, dated `Invoice 2024-03-15`, `Invoice2go`/`Invoice note5` stop counting as 2nd invoice (iter-126 B1; 8/8 false needs_review) | Med | Low | QUEUED |
+| 175 | `--mcp-config` copies the active provider's endpoint vars (`ANTHROPIC_BASE_URL`/`OPENAI_BASE_URL`; bedrock `AWS_REGION`/`AWS_PROFILE`) into the block; a base URL with userinfo/query exits 2 (iter-127 B1; HEAD drops `AWS_REGION` → us-east-1) | High | Low | DONE (iter 127) |
+| 176 | Decimal tax rate (`Sales Tax 8.25%: 16.50`) stops being read as the tax amount; rate-annotated tax lines abstain (iter-127 A1; 1/1 false needs_review with false reason) | Med | Low | QUEUED |
+| 177 | Net-total veto widens to `Total (HT)`/`Total HTVA`/`Total hors taxes`/`Total net(to)` (iter-127 A2; 5/5 silent ok on partial extraction); sibling: `Net à payer` read as subtotal | Med | Low | QUEUED |
+| 178 | CLI defaults to `REFLECT_FIELD/OVERALL_THRESHOLD` floor so CI pre-screen matches the MCP server; flags stay authoritative; reverses README §7 note (iter-127 B3) | Med | Low | QUEUED |
+| 179 | `--file` opens with the stdin error policy so a non-UTF-8 line is one error row, not a traceback losing the batch (iter-127 A3, re-pitch of iter-126 B3; cli.py pins: edit in place) | Low | Low | QUEUED |
 
 ## Done ledger
 
@@ -283,3 +288,4 @@ tool surface, small deps, MIT, publication-safe.
 - iter 124 — `--batch -c N` shares one pipeline across workers: 2 SDK clients per run, not 2·N
 - iter 125 — Two invoices in one input escalate to needs_review ("more than one document"), not a silent ok
 - iter 126 — French/German labels (`Total HT`, `TVA`, `MwSt`, `Gesamtbetrag`…) feed the amount checks: no silent ok
+- iter 127 — `--mcp-config` block carries the provider's base URL / AWS region+profile; credentialed URLs exit 2

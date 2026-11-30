@@ -13,6 +13,7 @@ import json
 import os
 import sys
 import typing
+import urllib.parse
 
 from reflect_mcp import __version__
 
@@ -26,6 +27,12 @@ _ECHO_VARS = (
     "REFLECT_FIELD_THRESHOLD", "REFLECT_OVERALL_THRESHOLD", "REFLECT_LOG_LEVEL",
 )
 _KEY_PLACEHOLDER = "<your-api-key>"
+# Provider -> endpoint vars its SDK (or providers.py, for AWS_REGION) reads, echoed
+# when set: without them the pasted server silently talks to another endpoint or
+# region than the operator's shell, a data-residency surprise with no error.
+_ENDPOINT_VARS: dict[str, tuple[str, ...]] = {
+    "anthropic": ("ANTHROPIC_BASE_URL",), "openai": ("OPENAI_BASE_URL",), "bedrock": ("AWS_REGION", "AWS_PROFILE"),
+}
 
 
 def _build_top_parser() -> argparse.ArgumentParser:
@@ -186,12 +193,33 @@ def _print_mcp_config() -> int:
         return 2
     env = {"REFLECT_PROVIDER": provider}
     env.update({name: os.environ[name] for name in _ECHO_VARS if os.environ.get(name)})
+    endpoint = {name: os.environ[name] for name in _ENDPOINT_VARS[provider] if os.environ.get(name)}
+    for name, value in endpoint.items():
+        if name.endswith("_BASE_URL") and _carries_credentials(value):  # never echo the value
+            print(f"reflect-mcp: error: {name} carries credentials (user info or a query string); "
+                  "set a plain base URL so the printed block is safe to share.", file=sys.stderr)
+            return 2
+    env.update(endpoint)
     key_var = _KEY_VARS[provider]
     if key_var is not None:
         env[key_var] = _KEY_PLACEHOLDER
     server = {"command": sys.executable, "args": ["-m", "reflect_mcp.server"], "env": env}
     print(json.dumps({"mcpServers": {"reflect-mcp": server}}, indent=2))
     return 0
+
+
+def _carries_credentials(url: str) -> bool:
+    """Return True if *url* embeds user info or a query string, the usual token slots.
+
+    Refused rather than stripped: a silently altered URL would fail auth at
+    runtime. A URL ``urlsplit`` cannot parse is refused too, since it cannot be
+    proven clean.
+    """
+    try:
+        parts = urllib.parse.urlsplit(url)
+        return bool(parts.username or parts.password or parts.query)
+    except ValueError:
+        return True
 
 
 def _exit_with_verb(

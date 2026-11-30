@@ -136,6 +136,9 @@ Install and point Claude Desktop at the server. Run `reflect-mcp --mcp-config` (
 for your `REFLECT_PROVIDER` (none for `bedrock`, which uses the AWS credential chain), and any `REFLECT_*` model,
 threshold or log-level variable you have set. The key is always a placeholder: replace `<your-api-key>` with your
 own; the command never prints a secret. An unknown `REFLECT_PROVIDER` exits 2.
+It also copies the active provider's endpoint variables when set (`ANTHROPIC_BASE_URL`, `OPENAI_BASE_URL`, or
+`AWS_REGION` and `AWS_PROFILE` for `bedrock`), so the pasted server reaches the same endpoint and region as your shell; a
+base URL carrying credentials (user info or a query string) exits 2 instead of being printed.
 
 ```json
 {

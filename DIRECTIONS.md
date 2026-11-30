@@ -1,6 +1,16 @@
 # Foundry directions
 
 foundry directions -- reflect-mcp
+  iter-127
+    lenses: unknown
+    - Candidate A1 -- A US sales-tax line with a decimal rate ("Sales Tax 8.25%: 16.50") stops sending a correct invoice to needs_review
+    - Candidate A2 -- French/Belgian/German net-total spellings stop vouching for the grand total: `Total (HT)`, `Total HTVA`, `Total hors taxes`, `Total net`, `Total netto`
+    - Candidate A3 -- The same non-UTF-8 byte gives the same answer via `--file` as via stdin (re-pitch of iter-126 B3)
+    - Candidate B1 -- `--mcp-config` carries the endpoint the operator actually uses: `OPENAI_BASE_URL` / `ANTHROPIC_BASE_URL` (self-hosted or gateway endpoints) and Bedrock's `AWS_REGION` / `AWS_PROFILE` reach the pasted block
+    - Candidate B2 -- `--file` stops silently keeping only the last path: repeated `--file a.txt --file b.txt` emits one JSONL row per file (`id` = the path given), sharing one pipeline like `--batch`
+    - Candidate B3 -- The CLI honours the operator's `REFLECT_FIELD_THRESHOLD` / `REFLECT_OVERALL_THRESHOLD` as its default, so a CI pre-screen and the deployed MCP server give the same verdict for the same env
+    winner: B1
+    ship: pending (not yet decided)
   iter-126
     lenses: new-capability, hardening/DX
     - Candidate A1 -- French and German invoices get the role checks English ones already get: "Total HT" stops vouching for the grand total, and Netto/MwSt/Gesamtbetrag are read as subtotal/tax/total labels
@@ -10,7 +20,7 @@ foundry directions -- reflect-mcp
     - Candidate B2 -- A CLI crash never exits 1 (which scripts read as `needs_review`): a >4300-digit JSON integer is "invalid JSON" and an unreadable `--file` exits 2 with one `Error:` line
     - Candidate B3 -- The same non-UTF-8 byte gives the same answer via `--file` as via stdin: an undecodable line becomes its own error row, not a traceback that loses the whole `--batch`
     winner: A1
-    ship: pending (not yet decided)
+    ship: PUSHED baed6a8
   iter-125
     lenses: narrative-and-docs, new-capability
     - Candidate A1 -- The Critic's and Generator's role cards (prompts/*.txt) state the rules the product now enforces: arithmetic counts shipping/discount lines, and a credit note keeps its minus sign
@@ -890,4 +900,4 @@ foundry directions -- reflect-mcp
     - Candidate B3 -- Eval as a console-script verb: `reflect-mcp eval`
     winner: B1
     ship: PUSHED 78ab8ff
-89 scouted iterations
+90 scouted iterations
