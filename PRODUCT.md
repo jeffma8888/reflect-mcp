@@ -182,6 +182,12 @@ tool surface, small deps, MIT, publication-safe.
 | 162 | `--batch` reuses the verification of an exact-duplicate line (64 → 2 calls for 32 copies); errors never memoised, fresh trace_id + reuse note, opt-out flag (iter-124 A3) | Med | Med | QUEUED |
 | 163 | Flag `reason`s stop saying "not found in source text" for a sign/decimal-comma miss whose digits are present, and the arithmetic reason names tried adjustments; module docstring catalogue updated (iter-124 B1; append-only) | Med | Low | QUEUED |
 | 164 | MCP tool descriptions + `ToolResult.__doc__` name the `trace_id` key on errors from a started run (iter-121 drift; iter-124 B2; ~0 red) | Low | Low | QUEUED |
+| 165 | Two-invoice input escalates: ≥2 distinct line-initial invoice-number labels flag `invoice_number` ("more than one document"), so a stitched record is never silent `ok`; derived golden pairs (iter-125 B2; 0 golden FA, eval unchanged) | High | Low | DONE (iter 125) |
+| 166 | Critic/Generator prompts match shipped rules: arithmetic counts labelled shipping/fee/discount, credit notes keep the minus; drift test ties `_ADJUSTMENT_LABELS` to critic.txt (iter-125 A1; 0 red, paid-behaviour change) | Med | Low | QUEUED |
+| 167 | Conflicting labels: the same role label (e.g. `Total` twice, a CORRECTED block) with ≥2 distinct values flags that field; abstain on 0.00/amount-due/excl-incl (iter-125 B1; 2/2 silent ok) | Med | Med | QUEUED |
+| 168 | MCP `review_extraction` prompt renders a needs_review payload as a human checklist, ending in a `validate` call; `hasattr(mcp, "prompt")` guard for 6 stub modules (iter-125 B3) | Med | Low | QUEUED |
+| 169 | `ReflectivePipeline`/`LLMClient` docstrings + README §6 state the shared-across-threads contract; concurrent-run test asserts no instance writes (iter-125 A3; 0 red) | Low | Low | QUEUED |
+| 170 | Makefile header stops claiming uv use (no recipe calls uv; `make install` fails in a uv venv); README §9 names `uv sync`/`uv run pytest -q` (iter-125 A2; re-pitch of iter-119 A2) | Low | Low | QUEUED |
 
 ## Done ledger
 
@@ -271,3 +277,4 @@ tool surface, small deps, MIT, publication-safe.
 - iter 122 — A foreign exception with a raising `trace_id` property is enveloped again (MCP + CLI never crash)
 - iter 123 — Anthropic/OpenAI calls time out at 120 s per attempt (was SDK 600 s): a stalled endpoint costs ≤ ~6 min
 - iter 124 — `--batch -c N` shares one pipeline across workers: 2 SDK clients per run, not 2·N
+- iter 125 — Two invoices in one input escalate to needs_review ("more than one document"), not a silent ok

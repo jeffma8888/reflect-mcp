@@ -1,6 +1,16 @@
 # Foundry directions
 
 foundry directions -- reflect-mcp
+  iter-125
+    lenses: narrative-and-docs, new-capability
+    - Candidate A1 -- The Critic's and Generator's role cards (prompts/*.txt) state the rules the product now enforces: arithmetic counts shipping/discount lines, and a credit note keeps its minus sign
+    - Candidate A2 -- The contributor on-ramp tells the truth: the Makefile header stops claiming "Uses `uv` if present", and README §9 names the uv commands CI and the quality command actually run
+    - Candidate A3 -- The shared-pipeline contract is written where the next editor will see it: `ReflectivePipeline` (no docstring today) and `LLMClient` say that one instance is shared across threads, with a test that a run never writes to the pipeline
+    - Candidate B1 -- A source that labels the same role with two different amounts (a "CORRECTED INVOICE" block, a reprinted total) is no longer a silent `ok` for whichever value the model picked
+    - Candidate B2 -- An input holding two invoices is escalated instead of silently returning a record stitched from both (document-level "more than one document" signal)
+    - Candidate B3 -- The MCP server offers a `review` prompt: a host can turn a `needs_review` payload into a human checklist (one line per flagged field: value, confidence, reason, source span), so the human step the product escalates to has a first-class MCP surface
+    winner: B2
+    ship: pending (not yet decided)
   iter-124
     lenses: unknown
     - Candidate A1 -- A Generator reply with a thousands-separated amount (`"1,234.50"`, `"$1,234.50"`) or a digit-only numeric `invoice_number` (`1001`) is coerced on call 1, instead of costing a second paid Generator call and a 0.5 s sleep
@@ -10,7 +20,7 @@ foundry directions -- reflect-mcp
     - Candidate B2 -- The host-visible MCP tool descriptions name the real error envelope: since iter 121 an error from a started run also carries `trace_id`, but tools/list still says `{ status, error_message }`
     - Candidate B3 -- README §8 says which checks `make eval` exercises: the golden set has not changed since iter 90, and the 5 verification changes shipped since then have no eval row, only test-derived "EB9" variants
     winner: A2
-    ship: pending (not yet decided)
+    ship: PUSHED 9a3143a
   iter-123
     lenses: unknown
     - Candidate A1 -- pipeline.extract runs under one try/except instead of two, so a failed run is tagged in one place (net −4 lines, 0 red)
@@ -870,4 +880,4 @@ foundry directions -- reflect-mcp
     - Candidate B3 -- Eval as a console-script verb: `reflect-mcp eval`
     winner: B1
     ship: PUSHED 78ab8ff
-87 scouted iterations
+88 scouted iterations

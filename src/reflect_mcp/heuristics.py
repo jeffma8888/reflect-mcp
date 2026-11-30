@@ -162,6 +162,12 @@ _INVOICE_NUMBER_LABEL_RE = re.compile(
     r"(?<![a-z])invoice(?:[^\S\n]*(?:no\.?|number|#|id))?[^\S\n]*:?[^\S\n]*#?(?=[\w-]*\d)\w",
     re.IGNORECASE,
 )
+# The same label, but only at line start and capturing the identifier, so a header
+# per document can be counted; a mid-line "payment for invoice X" is a reference.
+_LINE_INVOICE_NUMBER_RE = re.compile(
+    r"^[^\S\n]*invoice(?:[^\S\n]*(?:no\.?|number|#|id))?[^\S\n]*:?[^\S\n]*#?([A-Za-z0-9_-]*[0-9][A-Za-z0-9_-]*)",
+    re.IGNORECASE | re.MULTILINE,
+)
 
 
 @dataclass
@@ -353,6 +359,24 @@ def _check_identifier_role(value: str, text: str, report: HeuristicReport) -> No
         report.penalize(
             "invoice_number", 0.3,
             f"invoice number {value!r} appears only on a PO/order/customer/account line, not the invoice-number line",
+        )
+
+
+def _check_document_count(text: str, report: HeuristicReport) -> None:
+    """Penalize invoice_number when the source heads two or more distinct invoices.
+
+    Two pasted invoices make every field ground somewhere and each half reconcile,
+    so a record stitched from both passes every per-field check. The signal judges the
+    source, not the extracted value, so it fires even on a null or correct number.
+    """
+    ids: dict[str, str] = {}  # case-folded -> first spelling, in order of appearance
+    for match in _LINE_INVOICE_NUMBER_RE.finditer(text):
+        ids.setdefault(match.group(1).casefold(), match.group(1))
+    if len(ids) >= 2:
+        report.penalize(
+            "invoice_number", 0.3,
+            f"source labels {len(ids)} invoice numbers ({', '.join(ids.values())}); "
+            "input may contain more than one document",
         )
 
 
@@ -566,4 +590,5 @@ def run_heuristics(text: str, data: InvoiceData) -> HeuristicReport:
             report.penalize("total", 0.3, msg)
 
     _check_tax_rate(data, text, report)
+    _check_document_count(text, report)
     return report
