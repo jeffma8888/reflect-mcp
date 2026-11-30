@@ -160,7 +160,7 @@ tool surface, small deps, MIT, publication-safe.
 | 140 | tools/list drops 40 auto pydantic schema `title`s (7454→6486 B per session; property named `title` survives) (iter-117 B2; 6 digest pins) | Low | Low | QUEUED |
 | 141 | README §9 names the suite-wide autouse conftest fixtures + `real_retry_delay` opt-out, AST-pinned to conftest (iter-118 B1; 0 red) | Low | Low | QUEUED |
 | 142 | Credit notes verify: an amount's sign must match the source (`-120.00`, `−`, `(120.00)`, `-$`), so a dropped minus is flagged and a correct negative passes; derived golden coverage (iter-119 B1; 0 red, eval unchanged) | High | Low | DONE (iter 119) |
-| 143 | README §5/§10 + `cli._line_processor` docstring state the real client-lifetime rule (CLI per-thread vs MCP locked per-role memo) after iter 118; drift test (iter-119 A1; 0 pins) | Med | Low | QUEUED |
+| 143 | README §5/§10 + `cli._line_processor` docstring state the real client-lifetime rule (CLI per-thread vs MCP locked per-role memo) after iter 118; drift test (iter-119 A1; 0 pins) | Med | Low | DONE (iter 124, folded into #160) |
 | 144 | PRODUCT.md status hygiene: #44 NEXT is already closed on HEAD (3/3 caught); ledger iters 15/16/63/79 lack a DONE row (iter-119 A3) | Low | Low | QUEUED |
 | 145 | Invoices with shipping/freight/fee/discount lines verify: arithmetic also accepts subtotal+tax+labelled adjustments (whole-word labels; either reading); derived golden coverage (iter-120 A1; 0 red, eval unchanged) | High | Low | DONE (iter 120) |
 | 146 | CLI exit contract: a crash never exits 1 (= needs_review): >4300-digit int is invalid JSON (#134), unreadable `--file` exits 2 (#112), `_exit_with_verb` backstop exits 3 (iter-120 B1-B3; src +10/−5, 0 red) | Med | Low | QUEUED |
@@ -177,6 +177,11 @@ tool surface, small deps, MIT, publication-safe.
 | 157 | Provider calls get an explicit 120 s per-attempt request timeout (`Anthropic`/`OpenAI` built with `timeout=`; SDK default 600 s), so a stalled endpoint holds one call ≤ ~6 min, not ~30 (iter-123 B1; 3 pin reds re-specced, eval unchanged) | High | Low | DONE (iter 123) |
 | 158 | Opt-in `--fast-review`: skip the paid Critic once one committed field is already heuristics-doomed (7/13 golden rows; 26 → 19 calls); needs a golden row where only the Critic flags a 2nd wrong field (iter-123 B2; trust-sensitive) | Med | Med | QUEUED |
 | 159 | Critic prompt's candidate-extraction block as compact JSON (`separators=(",", ":")`, −0.9% Critic input bytes; 2 prompt-rebuild test helpers change) (iter-123 B3) | Low | Low | QUEUED |
+| 160 | `--batch` workers share one pipeline (one SDK client per role per run; -c N built N pipelines/2N clients), deleting `_line_processor`'s per-thread machinery; README §5 + docstring match MCP (iter-124 A2; 4 line-pin literals) | High | Low | DONE (iter 124) |
+| 161 | Generator near-miss amount `"1,234.50"`/`"$1,234.50"` coerced on call 1 instead of a paid retry + 0.5 s (amount half only; int `invoice_number` waits for #54 token grounding) (iter-124 A1) | Med | Low | QUEUED |
+| 162 | `--batch` reuses the verification of an exact-duplicate line (64 → 2 calls for 32 copies); errors never memoised, fresh trace_id + reuse note, opt-out flag (iter-124 A3) | Med | Med | QUEUED |
+| 163 | Flag `reason`s stop saying "not found in source text" for a sign/decimal-comma miss whose digits are present, and the arithmetic reason names tried adjustments; module docstring catalogue updated (iter-124 B1; append-only) | Med | Low | QUEUED |
+| 164 | MCP tool descriptions + `ToolResult.__doc__` name the `trace_id` key on errors from a started run (iter-121 drift; iter-124 B2; ~0 red) | Low | Low | QUEUED |
 
 ## Done ledger
 
@@ -265,3 +270,4 @@ tool surface, small deps, MIT, publication-safe.
 - iter 121 — Error rows/MCP error envelopes carry the failed run's `trace_id`, joining them to stderr logs
 - iter 122 — A foreign exception with a raising `trace_id` property is enveloped again (MCP + CLI never crash)
 - iter 123 — Anthropic/OpenAI calls time out at 120 s per attempt (was SDK 600 s): a stalled endpoint costs ≤ ~6 min
+- iter 124 — `--batch -c N` shares one pipeline across workers: 2 SDK clients per run, not 2·N

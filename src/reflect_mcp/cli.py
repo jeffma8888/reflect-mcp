@@ -6,7 +6,6 @@ import argparse
 import collections
 import json
 import sys
-import threading
 import typing
 from concurrent.futures import Future, ThreadPoolExecutor
 
@@ -103,37 +102,6 @@ def _process_one_line(
     return json.dumps({**echo, **result.model_dump()}), code
 
 
-def _line_processor(
-    build_pipeline: typing.Callable[[], "ReflectivePipeline"],
-    first: "ReflectivePipeline",
-    validate: bool = False,
-) -> typing.Callable[[str], tuple[str, int]]:
-    """Return a per-line function that gives each thread its own pipeline.
-
-    SDK clients are not shared across threads, so every thread lazily takes a
-    pipeline: the eagerly-built *first* one goes to whichever thread asks first
-    (the main thread when serial, so serial builds exactly one), later threads
-    build their own. A late build failure becomes that line's error envelope
-    instead of escaping the executor as a traceback.
-    """
-    local = threading.local()
-    spares = [first]
-    lock = threading.Lock()
-
-    def _process(raw_line: str) -> tuple[str, int]:
-        pipeline = getattr(local, "pipeline", None)
-        if pipeline is None:
-            try:
-                with lock:
-                    pipeline = spares.pop() if spares else build_pipeline()
-            except Exception as exc:  # noqa: BLE001
-                return _error_json(str(exc)), 3
-            local.pipeline = pipeline
-        return _process_one_line(pipeline, raw_line, validate)
-
-    return _process
-
-
 def _windowed(pool: ThreadPoolExecutor, process: typing.Callable[[str], tuple[str, int]],
               lines: typing.Iterable[str], size: int) -> typing.Iterator[tuple[str, int]]:
     """Yield results in input order, <= *size* in flight (``executor.map`` reads all input first)."""
@@ -227,6 +195,9 @@ def _run_jsonl_batch(args: argparse.Namespace, validate: bool = False) -> int:
     The pipeline is built eagerly in the main thread, before any line is read,
     so a provider/config failure yields one error envelope and exit 3 at every
     ``--batch-concurrency`` (and on empty input), never a traceback or exit 1.
+    That one pipeline is shared by every worker, as the MCP server shares its
+    per-role clients: the roles keep no per-call state, so ``-c N`` builds one
+    provider client per role for the whole run instead of one per thread.
     """
     from reflect_mcp.pipeline import build_default_pipeline  # noqa: PLC0415
 
@@ -239,12 +210,14 @@ def _run_jsonl_batch(args: argparse.Namespace, validate: bool = False) -> int:
             pipeline_kwargs = _build_pipeline_kwargs(args)
             if validate:  # only validate adds the key, so extract kwargs stay as before
                 pipeline_kwargs["generator_enabled"] = False
-            first = build_default_pipeline(**pipeline_kwargs)
+            pipeline = build_default_pipeline(**pipeline_kwargs)
         except Exception as exc:  # noqa: BLE001
             print(_error_json(str(exc)))
             return 3
-        rebuild = lambda: build_default_pipeline(**pipeline_kwargs)  # noqa: E731
-        process = _line_processor(rebuild, first, validate)
+
+        def process(raw_line: str) -> tuple[str, int]:
+            return _process_one_line(pipeline, raw_line, validate)
+
         concurrency = args.batch_concurrency if args.batch_concurrency is not None else 1
         return _run_batch(stream, process, concurrency)
     finally:

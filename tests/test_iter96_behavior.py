@@ -49,7 +49,7 @@ BOM = "\ufeff"
 # Measured on an exported copy of the pre-iter-96 commit.
 HEAD_FROZEN_EVAL_SHA256 = "9df9499d6aa3a9b96961beee122f3408e0c6477f485258e54d609030ac18a7f7"
 HEAD_SINGLE_VALIDATE_SHA256 = "9fcf3c9910017cb2d639518169cb2b3b92ddb7f7b861c856a3de42d0d69aa6c5"
-HEAD_CLI_LINES = 306
+HEAD_CLI_LINES = 279  # iter 124: 306 -> 279, one shared batch pipeline
 
 MID_BOM_ROW = (
     '{"status": "error", "error_message": "invalid JSON: Unexpected UTF-8 BOM '

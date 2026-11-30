@@ -1,6 +1,16 @@
 # Foundry directions
 
 foundry directions -- reflect-mcp
+  iter-124
+    lenses: unknown
+    - Candidate A1 -- A Generator reply with a thousands-separated amount (`"1,234.50"`, `"$1,234.50"`) or a digit-only numeric `invoice_number` (`1001`) is coerced on call 1, instead of costing a second paid Generator call and a 0.5 s sleep
+    - Candidate A2 -- `--batch-concurrency N` builds 2 SDK clients for the whole run, not 2·N: CLI workers share one client per role, as the MCP server already does since iter 118
+    - Candidate A3 -- `--batch` pays once per distinct document: a line whose `text` (and, for validate, `data`) repeats an earlier line reuses that verification instead of 2 more paid calls
+    - Candidate B1 -- A flagged field's `reason` stops telling the reviewer something false: a dropped sign or an EU-comma misread no longer says the amount is "not found in source text" when it is visibly there, and an arithmetic miss names the adjustments it tried
+    - Candidate B2 -- The host-visible MCP tool descriptions name the real error envelope: since iter 121 an error from a started run also carries `trace_id`, but tools/list still says `{ status, error_message }`
+    - Candidate B3 -- README §8 says which checks `make eval` exercises: the golden set has not changed since iter 90, and the 5 verification changes shipped since then have no eval row, only test-derived "EB9" variants
+    winner: A2
+    ship: pending (not yet decided)
   iter-123
     lenses: unknown
     - Candidate A1 -- pipeline.extract runs under one try/except instead of two, so a failed run is tagged in one place (net −4 lines, 0 red)
@@ -10,7 +20,7 @@ foundry directions -- reflect-mcp
     - Candidate B2 -- Skip the Critic once one committed field is already doomed: 7 of 13 golden Critic calls (54%) cannot change the status, so paid calls drop 26 → 19 (−27%)
     - Candidate B3 -- The Critic's candidate-extraction block is sent as compact JSON: 13 B less per paid Critic call, identical content
     winner: B1
-    ship: pending (not yet decided)
+    ship: PUSHED 0415259
   iter-122
     lenses: integration-and-adoption, simplification-and-deletion
     - Candidate A1 -- OPERATOR pin: salvage() treats a raising `trace_id` property as absent, so every surface envelopes a foreign exception again instead of crashing
@@ -860,4 +870,4 @@ foundry directions -- reflect-mcp
     - Candidate B3 -- Eval as a console-script verb: `reflect-mcp eval`
     winner: B1
     ship: PUSHED 78ab8ff
-86 scouted iterations
+87 scouted iterations
