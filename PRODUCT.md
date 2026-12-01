@@ -178,7 +178,7 @@ tool surface, small deps, MIT, publication-safe.
 | 158 | Opt-in `--fast-review`: skip the paid Critic once one committed field is already heuristics-doomed (7/13 golden rows; 26 → 19 calls); needs a golden row where only the Critic flags a 2nd wrong field (iter-123 B2; trust-sensitive) | Med | Med | QUEUED |
 | 159 | Critic prompt's candidate-extraction block as compact JSON (`separators=(",", ":")`, −0.9% Critic input bytes; 2 prompt-rebuild test helpers change) (iter-123 B3) | Low | Low | QUEUED |
 | 160 | `--batch` workers share one pipeline (one SDK client per role per run; -c N built N pipelines/2N clients), deleting `_line_processor`'s per-thread machinery; README §5 + docstring match MCP (iter-124 A2; 4 line-pin literals) | High | Low | DONE (iter 124) |
-| 161 | Generator near-miss amount `"1,234.50"`/`"$1,234.50"` coerced on call 1 instead of a paid retry + 0.5 s (amount half only; int `invoice_number` waits for #54 token grounding) (iter-124 A1) | Med | Low | QUEUED |
+| 161 | Generator near-miss amount `"1,234.50"`/`"$1,234.50"` coerced on call 1 instead of a paid retry + 0.5 s (amount half only; int `invoice_number` waits for #54 token grounding) (iter-124 A1) | Med | Low | DONE (iter 130) |
 | 162 | `--batch` reuses the verification of an exact-duplicate line (64 → 2 calls for 32 copies); errors never memoised, fresh trace_id + reuse note, opt-out flag (iter-124 A3) | Med | Med | QUEUED |
 | 163 | Flag `reason`s stop saying "not found in source text" for a sign/decimal-comma miss whose digits are present, and the arithmetic reason names tried adjustments; module docstring catalogue updated (iter-124 B1; append-only) | Med | Low | QUEUED |
 | 164 | MCP tool descriptions + `ToolResult.__doc__` name the `trace_id` key on errors from a started run (iter-121 drift; iter-124 B2; ~0 red) | Low | Low | QUEUED |
@@ -205,6 +205,8 @@ tool surface, small deps, MIT, publication-safe.
 | 185 | `--mcp-config` refuses any `?` by the same substring rule as `#`/`;`, closing the iter-128 empty-`?` NIT (iter-129 A3; 2 of 16 edges move) | Low | Low | QUEUED |
 | 186 | Read-only nested-clone tests share one session-scoped committed clone/export; mutators keep private copies (iter-129 B1; ~96→~85 s target, unprototyped) | Med | Med | QUEUED |
 | 187 | Live `--batch` default concurrency min(4, rows) when a model runs; heuristics-only stays 1 (iter-129 B2; moves an operator rate-limit default) | Med | Med | QUEUED |
+| 188 | `heuristics.__doc__` + README §2/§5/§7 name the iter-125 document-count check; guard ties `_check_*` names to docstring labels (iter-130 B1; 4 intended reds) | Med | Low | QUEUED |
+| 189 | MCP `_INSTRUCTIONS` says a 'more than one document' reason means split and re-extract each invoice (iter-130 B3; 587/600 chars, 1 sha re-pin) | Low | Low | QUEUED |
 
 ## Done ledger
 
@@ -299,3 +301,4 @@ tool surface, small deps, MIT, publication-safe.
 - iter 127 — `--mcp-config` block carries the provider's base URL / AWS region+profile; credentialed URLs exit 2
 - iter 128 — `--mcp-config` also refuses a base URL with a `#fragment` or `;params`; README: others print as-is
 - iter 129 — `_verify` has one Critic-skip branch: `skip_reason` picked once, no behavior change (#84)
+- iter 130 — Generator reads `"$1,234.50"`-style amounts on call 1: no paid retry + 0.5 s; callers stay strict (#161)

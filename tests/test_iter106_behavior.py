@@ -42,7 +42,8 @@ BAD_LIST = "[1]"  # parses as JSON but is not an object: a distinct ParseError
 VALID_INV = json.dumps(CORRECT_EXTRACTION)
 VALID_CRIT = critique_all(0.95, 0.9, summary="all good")
 
-FORMATTED_TOTAL = json.dumps({**CORRECT_EXTRACTION, "total": "$1,234.00"})
+# Decimal-comma form: iter 130 coerces "$1,234.00" on call 1, this still retries.
+FORMATTED_TOTAL = json.dumps({**CORRECT_EXTRACTION, "total": "1.234,00"})
 THREE_BAD_AMOUNTS = json.dumps(
     {**CORRECT_EXTRACTION, "subtotal": "abc", "tax": "def", "total": "ghi"}
 )

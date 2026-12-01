@@ -1,6 +1,16 @@
 # Foundry directions
 
 foundry directions -- reflect-mcp
+  iter-130
+    lenses: performance-and-throughput, narrative-and-docs
+    - Candidate A1 -- A near-miss Generator amount ("1,234.50", "$1,234.50", "USD 1,234.50") is normalised on call 1 instead of buying a second paid Generator call plus a 0.5 s sleep (roadmap #161)
+    - Candidate A2 -- `--batch` pays once for an exact-duplicate input line: an N-copy batch costs 2 paid calls, not 2N (roadmap #162, with what's different now)
+    - Candidate A3 -- The quality command stops cloning the repo once per test: the read-only nested-clone tests in test_iter88/test_iter90 share one module-scoped committed clone (roadmap #186, narrowed)
+    - Candidate B1 -- The iter-125 document-count check is named in every list of checks the product says it runs, and a guard ties the docstring to the module's `_check_*` set so the next check can't slip past the way this one did
+    - Candidate B2 -- The Critic's role card stops telling the decorrelated grader to penalize invoices the gate has accepted since iter 120: `subtotal + tax != total` is no longer the rule, and credit notes keep their minus (roadmap #166, re-pitch)
+    - Candidate B3 -- The MCP host is told what a "more than one document" flag asks of it: split the input and extract each invoice, rather than the current only remedy, "a human must confirm the fields in flagged_fields"
+    winner: A1
+    ship: pending (not yet decided)
   iter-129
     lenses: unknown
     - Candidate A1: `_verify` has one "Critic didn't speak" branch, so `skip_reason` is picked once and `_neutral_critique` + `critic.skipped` live in one place (roadmap #84)
@@ -10,7 +20,7 @@ foundry directions -- reflect-mcp
     - Candidate B2 -- `--batch` live throughput: default `--batch-concurrency` becomes min(4, rows) when a Critic/Generator runs, and stays 1 for `--heuristics-only`
     - Candidate B3 -- One copy of the threshold-floor paragraph in tools/list: `validate`'s description points at `extract`'s instead of repeating ~420 B in every host session
     winner: A1
-    ship: pending (not yet decided)
+    ship: PUSHED 6299483
   iter-128
     lenses: simplification-and-deletion
     - Candidate A1 -- OPERATOR pin: `--mcp-config` refuses a base URL with a `#fragment` or `;params` (exit 2, value never printed), and README says any other base URL is printed as-is
@@ -920,4 +930,4 @@ foundry directions -- reflect-mcp
     - Candidate B3 -- Eval as a console-script verb: `reflect-mcp eval`
     winner: B1
     ship: PUSHED 78ab8ff
-92 scouted iterations
+93 scouted iterations
