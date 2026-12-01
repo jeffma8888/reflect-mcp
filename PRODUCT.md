@@ -101,7 +101,7 @@ tool surface, small deps, MIT, publication-safe.
 | 81 | MCP `validate.data` inputSchema names the 7 InvoiceData fields (stored-envelope `oneOf` branch left out of scope) instead of `additionalProperties: true` (iter-92 A1; 1 iter-85 digest re-hash) | High | Low | DONE (iter 115) |
 | 82 | MCP tool arguments publish `description`s; thresholds advertise `minimum 0`/`maximum 1` via `json_schema_extra` (not `ge`/`le`) (iter-92 A3; pairs with #81) | Med | Low | QUEUED |
 | 83 | One single-document CLI tail: `extract`/`validate` share `_run_verb` (cli.py 306→279; 2 pin literals: iter68 `HEAD_CLI_LINES`, iter79 `== N`) (iter-92 B1) | Med | Med | QUEUED |
-| 84 | One "Critic didn't speak" branch in `_verify`: one `_neutral_critique` site, `skip_reason` picked once (iter-92 B2; 0 red) | Low | Low | QUEUED |
+| 84 | One "Critic didn't speak" branch in `_verify`: one `_neutral_critique` site, `skip_reason` picked once (iter-92 B2; 0 red) | Low | Low | DONE (iter 129) |
 | 85 | Heuristics stop re-scanning: first-match date span, date-role pass skips lines without the target year, lazy whitespace fold (iter-93 B1 narrowed; byte-identical, same-year doc −8%, other-year −42%) | Med | Low | DONE (iter 93) |
 | 86 | One MCP tool tail: `extract_tool`/`validate_tool` share `_run_tool`; `_build_pipeline` deleted (iter-93 A1; 0 red) | Med | Low | QUEUED |
 | 87 | One wrong-role-lines predicate `_only_on` shared by party- and identifier-role checks (iter-93 A3; 0 red, heuristics −3 lines) | Low | Low | QUEUED |
@@ -201,6 +201,10 @@ tool surface, small deps, MIT, publication-safe.
 | 181 | `--mcp-config` exits 2 on a `REFLECT_FIELD/OVERALL_THRESHOLD` outside [0, 1] / nan / non-number (pasted server errors every call); parity test vs `tools._env_floor` (iter-128 A2; 0 red stacked) | Med | Low | QUEUED |
 | 182 | `--mcp-config --mcp-host vscode` prints the `.vscode/mcp.json` `servers` shape; README names hosts the default block fits (iter-128 A3; 4 `--help` byte pins; host schema unverified offline) | Med | Med | QUEUED |
 | 183 | One eval-contract test replaces the 16 `make eval` subprocess + 7 README-block re-pins, so a golden row stops costing 53 reds (iter-128 B2; golden set frozen since iter 90) | Med | Med | QUEUED |
+| 184 | cli.py `extract`/`validate` share `_read_source` + `_run_single` (one 0/1/3 exit mapping), cli.py 279→272 (iter-129 A2; 8 reds = one line-count literal in 7 files) | Low | Low | QUEUED |
+| 185 | `--mcp-config` refuses any `?` by the same substring rule as `#`/`;`, closing the iter-128 empty-`?` NIT (iter-129 A3; 2 of 16 edges move) | Low | Low | QUEUED |
+| 186 | Read-only nested-clone tests share one session-scoped committed clone/export; mutators keep private copies (iter-129 B1; ~96→~85 s target, unprototyped) | Med | Med | QUEUED |
+| 187 | Live `--batch` default concurrency min(4, rows) when a model runs; heuristics-only stays 1 (iter-129 B2; moves an operator rate-limit default) | Med | Med | QUEUED |
 
 ## Done ledger
 
@@ -294,3 +298,4 @@ tool surface, small deps, MIT, publication-safe.
 - iter 126 — French/German labels (`Total HT`, `TVA`, `MwSt`, `Gesamtbetrag`…) feed the amount checks: no silent ok
 - iter 127 — `--mcp-config` block carries the provider's base URL / AWS region+profile; credentialed URLs exit 2
 - iter 128 — `--mcp-config` also refuses a base URL with a `#fragment` or `;params`; README: others print as-is
+- iter 129 — `_verify` has one Critic-skip branch: `skip_reason` picked once, no behavior change (#84)

@@ -108,31 +108,30 @@ class ReflectivePipeline:
             raise
 
     def _verify(self, text: str, data: InvoiceData, trace_id: str) -> ExtractionResult:
-        """Shared verification path: heuristics → critique → gate.
+        """Shared path: heuristics → critique, or one ``critic.skipped`` reason → gate.
 
         Heuristics always run: with the Critic off they are the only check left.
         """
         heuristics = run_heuristics(text, data)
         log_stage("heuristics.done", trace_id, factors=heuristics.factors)
 
-        if self.critic is not None:
-            if _heuristics_doom_all(heuristics, data, self.gate_config.field_threshold):
-                critique = _neutral_critique(data)
-                critic_ran = False
-                log_stage("critic.skipped", trace_id, reason="all_fields_doomed")
-            else:
-                critique = self.critic.critique(text, data, trace_id=trace_id)
-                critic_ran = True
-                log_stage(
-                    "critique.done",
-                    trace_id,
-                    overall_confidence=critique.overall_confidence,
-                    field_verdicts={v.field: v.confidence for v in critique.field_verdicts},
-                )
+        skip_reason: str | None = None
+        if self.critic is None:
+            skip_reason = "heuristics_only"
+        elif _heuristics_doom_all(heuristics, data, self.gate_config.field_threshold):
+            skip_reason = "all_fields_doomed"
+        critic_ran = skip_reason is None
+        if self.critic is not None and critic_ran:
+            critique = self.critic.critique(text, data, trace_id=trace_id)
+            log_stage(
+                "critique.done",
+                trace_id,
+                overall_confidence=critique.overall_confidence,
+                field_verdicts={v.field: v.confidence for v in critique.field_verdicts},
+            )
         else:
             critique = _neutral_critique(data)
-            critic_ran = False
-            log_stage("critic.skipped", trace_id, reason="heuristics_only")
+            log_stage("critic.skipped", trace_id, reason=skip_reason)
 
         result = decide(
             data, critique, heuristics, trace_id, self.gate_config, critic_ran=critic_ran

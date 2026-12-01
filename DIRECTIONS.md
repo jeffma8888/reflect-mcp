@@ -1,6 +1,16 @@
 # Foundry directions
 
 foundry directions -- reflect-mcp
+  iter-129
+    lenses: unknown
+    - Candidate A1: `_verify` has one "Critic didn't speak" branch, so `skip_reason` is picked once and `_neutral_critique` + `critic.skipped` live in one place (roadmap #84)
+    - Candidate A2: one single-document CLI tail, where `extract` and `validate` share `_read_source` + `_run_single` (cli.py 279 → 272)
+    - Candidate A3: `_carries_credentials` refuses any `?` with the same substring rule as `#`/`;`, so `urlsplit` only checks user info and the empty-`?` edge goes away
+    - Candidate B1 -- The quality command drops ~15 s: clone-based tests share one session-scoped committed clone/export instead of each cloning
+    - Candidate B2 -- `--batch` live throughput: default `--batch-concurrency` becomes min(4, rows) when a Critic/Generator runs, and stays 1 for `--heuristics-only`
+    - Candidate B3 -- One copy of the threshold-floor paragraph in tools/list: `validate`'s description points at `extract`'s instead of repeating ~420 B in every host session
+    winner: A1
+    ship: pending (not yet decided)
   iter-128
     lenses: simplification-and-deletion
     - Candidate A1 -- OPERATOR pin: `--mcp-config` refuses a base URL with a `#fragment` or `;params` (exit 2, value never printed), and README says any other base URL is printed as-is
@@ -10,7 +20,7 @@ foundry directions -- reflect-mcp
     - Candidate B2 -- One eval-readout pin: retire the 34 per-iteration re-pins of `make eval` stdout, README eval block and golden-file bytes, so a golden row costs 1 contract update instead of 53 red tests
     - Candidate B3 -- One provider-env table in `__main__`: `_KEY_VARS` + `_ENDPOINT_VARS` become `_PROVIDER_VARS` (provider -> key var, endpoint vars)
     winner: A1
-    ship: pending (not yet decided)
+    ship: PUSHED 8becc38
   iter-127
     lenses: unknown
     - Candidate A1 -- A US sales-tax line with a decimal rate ("Sales Tax 8.25%: 16.50") stops sending a correct invoice to needs_review
@@ -910,4 +920,4 @@ foundry directions -- reflect-mcp
     - Candidate B3 -- Eval as a console-script verb: `reflect-mcp eval`
     winner: B1
     ship: PUSHED 78ab8ff
-91 scouted iterations
+92 scouted iterations
