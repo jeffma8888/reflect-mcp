@@ -197,6 +197,10 @@ tool surface, small deps, MIT, publication-safe.
 | 177 | Net-total veto widens to `Total (HT)`/`Total HTVA`/`Total hors taxes`/`Total net(to)` (iter-127 A2; 5/5 silent ok on partial extraction); sibling: `Net à payer` read as subtotal | Med | Low | QUEUED |
 | 178 | CLI defaults to `REFLECT_FIELD/OVERALL_THRESHOLD` floor so CI pre-screen matches the MCP server; flags stay authoritative; reverses README §7 note (iter-127 B3) | Med | Low | QUEUED |
 | 179 | `--file` opens with the stdin error policy so a non-UTF-8 line is one error row, not a traceback losing the batch (iter-127 A3, re-pitch of iter-126 B3; cli.py pins: edit in place) | Low | Low | QUEUED |
+| 180 | OPERATOR pin: `--mcp-config` refuses a base URL containing `#` (fragment) or `;` (params) with exit 2, value never printed; README says other base URLs print as-is (iter-128 A1; HEAD leaked `#sk-…`/`;key=sk-…` at rc 0) | High | Low | DONE (iter 128) |
+| 181 | `--mcp-config` exits 2 on a `REFLECT_FIELD/OVERALL_THRESHOLD` outside [0, 1] / nan / non-number (pasted server errors every call); parity test vs `tools._env_floor` (iter-128 A2; 0 red stacked) | Med | Low | QUEUED |
+| 182 | `--mcp-config --mcp-host vscode` prints the `.vscode/mcp.json` `servers` shape; README names hosts the default block fits (iter-128 A3; 4 `--help` byte pins; host schema unverified offline) | Med | Med | QUEUED |
+| 183 | One eval-contract test replaces the 16 `make eval` subprocess + 7 README-block re-pins, so a golden row stops costing 53 reds (iter-128 B2; golden set frozen since iter 90) | Med | Med | QUEUED |
 
 ## Done ledger
 
@@ -289,3 +293,4 @@ tool surface, small deps, MIT, publication-safe.
 - iter 125 — Two invoices in one input escalate to needs_review ("more than one document"), not a silent ok
 - iter 126 — French/German labels (`Total HT`, `TVA`, `MwSt`, `Gesamtbetrag`…) feed the amount checks: no silent ok
 - iter 127 — `--mcp-config` block carries the provider's base URL / AWS region+profile; credentialed URLs exit 2
+- iter 128 — `--mcp-config` also refuses a base URL with a `#fragment` or `;params`; README: others print as-is

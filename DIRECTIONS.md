@@ -1,6 +1,16 @@
 # Foundry directions
 
 foundry directions -- reflect-mcp
+  iter-128
+    lenses: simplification-and-deletion
+    - Candidate A1 -- OPERATOR pin: `--mcp-config` refuses a base URL with a `#fragment` or `;params` (exit 2, value never printed), and README says any other base URL is printed as-is
+    - Candidate A2 -- `--mcp-config` refuses (exit 2) a `REFLECT_FIELD_THRESHOLD` / `REFLECT_OVERALL_THRESHOLD` that the pasted server would reject on every call
+    - Candidate A3 -- `--mcp-config --mcp-host vscode` prints the block VS Code reads (`.vscode/mcp.json` `{"servers": {"reflect-mcp": {"type": "stdio", ...}}}`), and README §4 names the hosts the default `mcpServers` block already fits (Claude Code `.mcp.json`, Cursor)
+    - Candidate B1 -- OPERATOR pin, shipped as a deletion: `--mcp-config` refuses any base URL containing `@ ? # ;` (one character rule replaces `urlsplit` + try/except), and README says any other base URL is printed as-is
+    - Candidate B2 -- One eval-readout pin: retire the 34 per-iteration re-pins of `make eval` stdout, README eval block and golden-file bytes, so a golden row costs 1 contract update instead of 53 red tests
+    - Candidate B3 -- One provider-env table in `__main__`: `_KEY_VARS` + `_ENDPOINT_VARS` become `_PROVIDER_VARS` (provider -> key var, endpoint vars)
+    winner: A1
+    ship: pending (not yet decided)
   iter-127
     lenses: unknown
     - Candidate A1 -- A US sales-tax line with a decimal rate ("Sales Tax 8.25%: 16.50") stops sending a correct invoice to needs_review
@@ -10,7 +20,7 @@ foundry directions -- reflect-mcp
     - Candidate B2 -- `--file` stops silently keeping only the last path: repeated `--file a.txt --file b.txt` emits one JSONL row per file (`id` = the path given), sharing one pipeline like `--batch`
     - Candidate B3 -- The CLI honours the operator's `REFLECT_FIELD_THRESHOLD` / `REFLECT_OVERALL_THRESHOLD` as its default, so a CI pre-screen and the deployed MCP server give the same verdict for the same env
     winner: B1
-    ship: pending (not yet decided)
+    ship: PUSHED 58c6cf7
   iter-126
     lenses: new-capability, hardening/DX
     - Candidate A1 -- French and German invoices get the role checks English ones already get: "Total HT" stops vouching for the grand total, and Netto/MwSt/Gesamtbetrag are read as subtotal/tax/total labels
@@ -900,4 +910,4 @@ foundry directions -- reflect-mcp
     - Candidate B3 -- Eval as a console-script verb: `reflect-mcp eval`
     winner: B1
     ship: PUSHED 78ab8ff
-90 scouted iterations
+91 scouted iterations

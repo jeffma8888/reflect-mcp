@@ -196,8 +196,8 @@ def _print_mcp_config() -> int:
     endpoint = {name: os.environ[name] for name in _ENDPOINT_VARS[provider] if os.environ.get(name)}
     for name, value in endpoint.items():
         if name.endswith("_BASE_URL") and _carries_credentials(value):  # never echo the value
-            print(f"reflect-mcp: error: {name} carries credentials (user info or a query string); "
-                  "set a plain base URL so the printed block is safe to share.", file=sys.stderr)
+            print(f"reflect-mcp: error: {name} carries credentials (user info, a query string, a fragment "
+                  "or ; params); set a plain base URL so the printed block is safe to share.", file=sys.stderr)
             return 2
     env.update(endpoint)
     key_var = _KEY_VARS[provider]
@@ -209,12 +209,16 @@ def _print_mcp_config() -> int:
 
 
 def _carries_credentials(url: str) -> bool:
-    """Return True if *url* embeds user info or a query string, the usual token slots.
+    """Return True if *url* embeds user info, a query, a fragment or ``;`` params, the token slots.
 
     Refused rather than stripped: a silently altered URL would fail auth at
     runtime. A URL ``urlsplit`` cannot parse is refused too, since it cannot be
-    proven clean.
+    proven clean. Any ``#`` or ``;`` is refused, even empty, so the rule has no
+    edge case; a key in the path is indistinguishable from a route, so the
+    README says such a URL prints as-is rather than guessing here.
     """
+    if "#" in url or ";" in url:
+        return True
     try:
         parts = urllib.parse.urlsplit(url)
         return bool(parts.username or parts.password or parts.query)
