@@ -516,6 +516,45 @@ def _check_date_role(iso_value: date, value: str, text: str, report: HeuristicRe
         )
 
 
+def _proven_numeric_order(text: str) -> str | None:
+    """The one numeric date order (day-/month-first) the source's own tokens prove, if any.
+
+    Only a part in 13..31 opposite a part in 1..12 is evidence; mixed or absent
+    evidence is undetermined, so the "ambiguity never penalizes" rule still holds.
+    """
+    orders: set[str] = set()
+    for m in _NUMERIC_DATE_RE.finditer(text):
+        a, b = int(m.group(1)), int(m.group(3))
+        if 13 <= a <= 31 and 1 <= b <= 12:
+            orders.add("day-first")
+        elif 13 <= b <= 31 and 1 <= a <= 12:
+            orders.add("month-first")
+    return next(iter(orders)) if len(orders) == 1 else None
+
+
+def _check_date_order(iso_value: date, value: str, text: str, report: HeuristicReport) -> None:
+    """Penalize an invoice_date that reads ambiguous numeric tokens against the document's proven order.
+
+    Day/month swaps pass plain grounding because `_date_readings` keeps both
+    readings; once the same document settles the order, the swapped reading is
+    wrong. Any unambiguous token (ISO, month name, or the proven reading) vouches.
+    """
+    order = _proven_numeric_order(text)
+    if order is None:
+        return
+    target = (iso_value.year, iso_value.month, iso_value.day)
+    tokens = [m for p in _DATE_PATTERNS for m in p.finditer(text) if target in _date_readings(m)]
+
+    def proven(m: re.Match[str]) -> tuple[int, int, int]:
+        a, b, y = int(m.group(1)), int(m.group(3)), int(m.group(4))
+        return (y, a, b) if order == "month-first" else (y, b, a)
+
+    if tokens and all(m.re is _NUMERIC_DATE_RE and proven(m) != target for m in tokens):
+        report.penalize(
+            "invoice_date", 0.3, f"source writes numeric dates {order}; date {value!r} reads them the other way"
+        )
+
+
 def _check_date(value: str, text: str, report: HeuristicReport) -> None:
     """Validate ISO format, then ground the date in the source.
 
@@ -533,6 +572,7 @@ def _check_date(value: str, text: str, report: HeuristicReport) -> None:
     if span is not None:
         report.provenance["invoice_date"] = [span]
         _check_date_role(parsed, value, text, report)
+        _check_date_order(parsed, value, text, report)
     else:
         report.penalize("invoice_date", 0.3, f"date {value!r} not found in source text")
 

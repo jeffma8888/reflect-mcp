@@ -127,7 +127,7 @@ tool surface, small deps, MIT, publication-safe.
 | 107 | Decimal-comma amounts: `1.234,03` grounds 1234.03 and a wrong `1.234` stops being a silent ok; ambiguous `1,234` keeps both readings (iter-102 A1) | High | Med | DONE (iter 113) |
 | 108 | Tax-rate bridge hardening: same-line non-tax `%` (`disc 10%`, `5% off`) stops false-alarming; plural `Taxes` caught (iter-102 B1; proto 0 red) | Med | Low | QUEUED |
 | 109 | Currency-role grounding: one ISO code on the labelled total line must match `currency` (iter-102 A3) | Med | Low | QUEUED |
-| 110 | Document-level date order: a numeric date read in the order another date rules out is penalized (iter-102 A2) | Med | Med | QUEUED |
+| 110 | Document-level date order: a numeric date read in the order another date rules out is penalized (iter-102 A2) | Med | Med | DONE (iter 131) |
 | 111 | A JSON boolean is not an amount: `subtotal`/`tax`/`total` reject `true`/`false` (was silently 1.0/0.0 → `ok` 1.0); golden-derived coverage, eval identical (iter-103 A1; 0 red) | High | Low | DONE (iter 103) |
 | 112 | Unreadable `--file` (dir / no perm / non-UTF-8) exits 2 with one `Error:` line, not a traceback rc 1 (= needs_review); 0-net-line cli.py shape (iter-103 A2; proto 0 red) | Med | Low | QUEUED |
 | 113 | `--batch` row with non-string `text` gets `"text" must be a string`, not a Python `len()` message; fold into existing guard (iter-103 A3) | Low | Low | QUEUED |
@@ -207,6 +207,9 @@ tool surface, small deps, MIT, publication-safe.
 | 187 | Live `--batch` default concurrency min(4, rows) when a model runs; heuristics-only stays 1 (iter-129 B2; moves an operator rate-limit default) | Med | Med | QUEUED |
 | 188 | `heuristics.__doc__` + README §2/§5/§7 name the iter-125 document-count check; guard ties `_check_*` names to docstring labels (iter-130 B1; 4 intended reds) | Med | Low | QUEUED |
 | 189 | MCP `_INSTRUCTIONS` says a 'more than one document' reason means split and re-extract each invoice (iter-130 B3; 587/600 chars, 1 sha re-pin) | Low | Low | QUEUED |
+| 190 | README §6/§7 list the amount forms the Generator coerces on call 1 vs those that still retry (`$-1,234.50` vs `-$1,234.50`); a test executes the README lists (iter-131 A1; 0 src) | Low | Low | QUEUED |
+| 191 | `--batch` notes a row whose (vendor_name, normalised invoice_number) repeats an earlier row: possible double payment (iter-131 B2; vision fit unsettled, cli.py line pins) | Med | Med | QUEUED |
+| 192 | Two-digit-year numeric dates (`15/03/24`) ground `invoice_date`; today `2024-03-15` is a false 'not found in source text' (iter-131 B1 finding) | Med | Low | QUEUED |
 
 ## Done ledger
 
@@ -302,3 +305,4 @@ tool surface, small deps, MIT, publication-safe.
 - iter 128 — `--mcp-config` also refuses a base URL with a `#fragment` or `;params`; README: others print as-is
 - iter 129 — `_verify` has one Critic-skip branch: `skip_reason` picked once, no behavior change (#84)
 - iter 130 — Generator reads `"$1,234.50"`-style amounts on call 1: no paid retry + 0.5 s; callers stay strict (#161)
+- iter 131 — Ambiguous numeric invoice_date read against the order the document's own dates prove is flagged (#110)

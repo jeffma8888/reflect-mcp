@@ -1,6 +1,16 @@
 # Foundry directions
 
 foundry directions -- reflect-mcp
+  iter-131
+    lenses: new-capability
+    - Candidate A1 -- README and the Generator docs say which amount strings iter 130 now reads on call 1 and which still cost a paid retry, and the README's own examples are executed by a test
+    - Candidate A2 -- The iter-125 document-count check appears in every list of checks the product says it runs, and a guard ties the `heuristics` docstring to the module's `_check_*` set (roadmap #188)
+    - Candidate A3 -- The Critic's role card stops telling the decorrelated grader to penalize correct invoices the gate has accepted since iter 120 (roadmap #166, re-pitch)
+    - Candidate B1 -- When the source's own dates prove day-first or month-first order, an invoice_date read the other way round from an ambiguous token like "03/04/2024" is flagged instead of passing silently
+    - Candidate B2 -- `--batch` warns when the same invoice appears twice: a row whose (vendor_name, invoice_number) repeats an earlier row in the same run gets a "possible duplicate of line N" note and escalates
+    - Candidate B3 -- An MCP `review_extraction` prompt turns a needs_review payload into a human checklist that ends in a `validate` call (roadmap #168, re-pitch)
+    winner: B1
+    ship: pending (not yet decided)
   iter-130
     lenses: performance-and-throughput, narrative-and-docs
     - Candidate A1 -- A near-miss Generator amount ("1,234.50", "$1,234.50", "USD 1,234.50") is normalised on call 1 instead of buying a second paid Generator call plus a 0.5 s sleep (roadmap #161)
@@ -10,7 +20,7 @@ foundry directions -- reflect-mcp
     - Candidate B2 -- The Critic's role card stops telling the decorrelated grader to penalize invoices the gate has accepted since iter 120: `subtotal + tax != total` is no longer the rule, and credit notes keep their minus (roadmap #166, re-pitch)
     - Candidate B3 -- The MCP host is told what a "more than one document" flag asks of it: split the input and extract each invoice, rather than the current only remedy, "a human must confirm the fields in flagged_fields"
     winner: A1
-    ship: pending (not yet decided)
+    ship: PUSHED 80d4738
   iter-129
     lenses: unknown
     - Candidate A1: `_verify` has one "Critic didn't speak" branch, so `skip_reason` is picked once and `_neutral_critique` + `critic.skipped` live in one place (roadmap #84)
@@ -930,4 +940,4 @@ foundry directions -- reflect-mcp
     - Candidate B3 -- Eval as a console-script verb: `reflect-mcp eval`
     winner: B1
     ship: PUSHED 78ab8ff
-93 scouted iterations
+94 scouted iterations
