@@ -210,6 +210,12 @@ tool surface, small deps, MIT, publication-safe.
 | 190 | README §6/§7 list the amount forms the Generator coerces on call 1 vs those that still retry (`$-1,234.50` vs `-$1,234.50`); a test executes the README lists (iter-131 A1; 0 src) | Low | Low | QUEUED |
 | 191 | `--batch` notes a row whose (vendor_name, normalised invoice_number) repeats an earlier row: possible double payment (iter-131 B2; vision fit unsettled, cli.py line pins) | Med | Med | QUEUED |
 | 192 | Two-digit-year numeric dates (`15/03/24`) ground `invoice_date`; today `2024-03-15` is a false 'not found in source text' (iter-131 B1 finding) | Med | Low | QUEUED |
+| 193 | Library `pipeline.validate(text, data)` takes a dict / stored envelope under the CLI/MCP unknown-key rule: typo raises, no AttributeError (iter-133 B1; 1 pin re-pin, eval identical) | High | Low | DONE (iter 133) |
+| 194 | `validate --data -` with a non-UTF-8 stdin byte exits 2 + one `Error:` line under a strict locale, dropping the README caveat (iter-133 A1; tail of #146) | Low | Low | QUEUED |
+| 195 | `--mcp-config` refuses (exit 2) a `REFLECT_*_THRESHOLD` env value the printed server rejects on every call; reuse `tools._env_floor` (iter-133 A2) | Med | Low | QUEUED |
+| 196 | Critic reply grading unknown field names / wrong top-level key is retried with the error, not 1-call "no verdict" for all (iter-133 A3; retry-vs-error trade-off) | Med | Med | QUEUED |
+| 197 | Public provider seam: `LLMClient` + `ScriptedLLMClient` in `reflect_mcp.__all__`, README "bring your own client" snippet exec'd by a test (iter-133 B2; 4 `__all__` pins) | Med | Low | QUEUED |
+| 198 | README §6 Logging: attach a handler to the `reflect_mcp` logger before the first run to receive trace-joined records; test executes it (iter-133 B3; 0 src) | Low | Low | QUEUED |
 
 ## Done ledger
 
@@ -307,3 +313,4 @@ tool surface, small deps, MIT, publication-safe.
 - iter 130 — Generator reads `"$1,234.50"`-style amounts on call 1: no paid retry + 0.5 s; callers stay strict (#161)
 - iter 131 — Ambiguous numeric invoice_date read against the order the document's own dates prove is flagged (#110)
 - iter 132 — Unreadable/non-UTF-8 input or a >4300-digit `--data` int exits 2 + one `Error:` line, not rc 1 (#146)
+- iter 133 — Library `pipeline.validate` accepts a dict or stored envelope; a typo key raises like CLI `--data` (#193)

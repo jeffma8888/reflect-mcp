@@ -7,7 +7,7 @@ network / API keys.
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from typing import Any
 
 from reflect_mcp.critic import Critic, CriticError
@@ -97,8 +97,10 @@ class ReflectivePipeline:
             _tag(exc, trace_id)
             raise
 
-    def validate(self, text: str, data: InvoiceData) -> ExtractionResult:
-        """Run Critic + heuristics + gate on pre-extracted data, skipping the Generator."""
+    def validate(self, text: str, data: InvoiceData | Mapping[str, Any]) -> ExtractionResult:
+        """Verify pre-extracted data, skipping the Generator; a dict/envelope gets the CLI/MCP key check."""
+        if not isinstance(data, InvoiceData):  # Rejected before a trace id: no run starts.
+            data = InvoiceData.model_validate(data, context={"caller": True})
         trace_id = new_trace_id()
         log_stage("validate.start", trace_id, input_chars=len(text))
         try:

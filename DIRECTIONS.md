@@ -1,6 +1,16 @@
 # Foundry directions
 
 foundry directions -- reflect-mcp
+  iter-133
+    lenses: hardening/DX, integration-and-adoption
+    - Candidate A1 -- `validate --data -` exits 2 with one `Error:` line on a non-UTF-8 stdin byte, instead of a traceback and exit 1 (= needs_review)
+    - Candidate A2 -- `--mcp-config` refuses (exit 2) a threshold env value that the server it prints would reject on every tool call
+    - Candidate A3 -- A Critic reply that grades a field name the schema doesn't have, or uses the wrong top-level key, is retried with that error instead of being accepted in 1 call as "no verdict"
+    - Candidate B1 -- The library's `pipeline.validate(text, data)` accepts the dict or stored envelope that the CLI and MCP accept, under the same unknown-key rule, so a typo stops returning `ok`
+    - Candidate B2 -- The provider seam is public: `LLMClient`, `ScriptedLLMClient` and `run_heuristics` join `reflect_mcp.__all__`, so a user can plug in their own gateway client and test their integration offline without private imports
+    - Candidate B3 -- A library host's own logging sees the pipeline's records: README §6 documents the existing hatch (attach a handler to the `reflect_mcp` logger before the first run) and a test executes it
+    winner: B1
+    ship: pending (not yet decided)
   iter-132
     lenses: new-capability, hardening/DX
     - Candidate A1 -- Dates written in common layouts the reader can't parse yet ground `invoice_date`: `15/03/24`, `15-03-2024`, `2024/03/15`, `15-Mar-2024`, `March 15th, 2024`, `Mar. 15, 2024`
@@ -10,7 +20,7 @@ foundry directions -- reflect-mcp
     - Candidate B2 -- A CLI crash never exits 1 (= `needs_review` to every script): unreadable/non-UTF-8 input and a >4300-digit JSON int exit 2 with one `Error:` line, in a 0-net-line cli.py shape
     - Candidate B3 -- One cli.py size pin instead of eight: a CLI change stops costing 8 red tests in 7 history modules
     winner: B2
-    ship: pending (not yet decided)
+    ship: PUSHED 40736c1
   iter-131
     lenses: new-capability
     - Candidate A1 -- README and the Generator docs say which amount strings iter 130 now reads on call 1 and which still cost a paid retry, and the README's own examples are executed by a test
@@ -950,4 +960,4 @@ foundry directions -- reflect-mcp
     - Candidate B3 -- Eval as a console-script verb: `reflect-mcp eval`
     winner: B1
     ship: PUSHED 78ab8ff
-95 scouted iterations
+96 scouted iterations
