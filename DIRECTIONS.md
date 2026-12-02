@@ -1,6 +1,16 @@
 # Foundry directions
 
 foundry directions -- reflect-mcp
+  iter-132
+    lenses: new-capability, hardening/DX
+    - Candidate A1 -- Dates written in common layouts the reader can't parse yet ground `invoice_date`: `15/03/24`, `15-03-2024`, `2024/03/15`, `15-Mar-2024`, `March 15th, 2024`, `Mar. 15, 2024`
+    - Candidate A2 -- An explicit null `invoice_date` or `currency` that the source plainly states is flagged as an omission, as `total` has been since iter 90
+    - Candidate A3 -- A `needs_review` flag the heuristics can answer from the source carries a machine-readable `source_value`, so the human confirms a value instead of re-typing it (roadmap #40, narrowed)
+    - Candidate B1 -- The iter-131 date-order check only counts real calendar dates as proof of day-first/month-first order, so `31/02/2024` or `31/04/2024` in a reference line stops false-flagging a correct invoice_date
+    - Candidate B2 -- A CLI crash never exits 1 (= `needs_review` to every script): unreadable/non-UTF-8 input and a >4300-digit JSON int exit 2 with one `Error:` line, in a 0-net-line cli.py shape
+    - Candidate B3 -- One cli.py size pin instead of eight: a CLI change stops costing 8 red tests in 7 history modules
+    winner: B2
+    ship: pending (not yet decided)
   iter-131
     lenses: new-capability
     - Candidate A1 -- README and the Generator docs say which amount strings iter 130 now reads on call 1 and which still cost a paid retry, and the README's own examples are executed by a test
@@ -10,7 +20,7 @@ foundry directions -- reflect-mcp
     - Candidate B2 -- `--batch` warns when the same invoice appears twice: a row whose (vendor_name, invoice_number) repeats an earlier row in the same run gets a "possible duplicate of line N" note and escalates
     - Candidate B3 -- An MCP `review_extraction` prompt turns a needs_review payload into a human checklist that ends in a `validate` call (roadmap #168, re-pitch)
     winner: B1
-    ship: pending (not yet decided)
+    ship: PUSHED 6595333
   iter-130
     lenses: performance-and-throughput, narrative-and-docs
     - Candidate A1 -- A near-miss Generator amount ("1,234.50", "$1,234.50", "USD 1,234.50") is normalised on call 1 instead of buying a second paid Generator call plus a 0.5 s sleep (roadmap #161)
@@ -940,4 +950,4 @@ foundry directions -- reflect-mcp
     - Candidate B3 -- Eval as a console-script verb: `reflect-mcp eval`
     winner: B1
     ship: PUSHED 78ab8ff
-94 scouted iterations
+95 scouted iterations

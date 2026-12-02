@@ -49,8 +49,8 @@ def _read_input_stream(args: argparse.Namespace) -> "typing.TextIO | None":
     if args.file is not None:
         try:
             return open(args.file, encoding="utf-8")  # noqa: SIM115
-        except FileNotFoundError:
-            print(f"Error: file not found: {args.file}", file=sys.stderr)
+        except OSError as exc:  # a directory or no permission is an input error (2), never a crash (1)
+            print(f"Error: {'file not found' if isinstance(exc, FileNotFoundError) else 'cannot read file'}: {args.file}", file=sys.stderr)
             return None
     else:
         if sys.stdin.isatty():
@@ -79,7 +79,7 @@ def _process_one_line(
     line = raw_line.rstrip("\n\r")
     try:
         record = json.loads(line)
-    except json.JSONDecodeError as exc:
+    except ValueError as exc:  # JSONDecodeError, or an int past the 4300-digit conversion limit
         return _error_json(f"invalid JSON: {exc}"), 3
     # Echo the caller's id verbatim as the first key so each row joins to its record.
     echo = {"id": record["id"]} if isinstance(record, dict) and "id" in record else {}
@@ -249,7 +249,7 @@ def run_validate_from_args(args: argparse.Namespace) -> int:
 
     try:
         data_dict = json.loads(args.data)
-    except json.JSONDecodeError as exc:
+    except ValueError as exc:  # JSONDecodeError, or an int past the 4300-digit conversion limit
         print(f"Error: --data is not valid JSON: {exc}", file=sys.stderr)
         return 2
 

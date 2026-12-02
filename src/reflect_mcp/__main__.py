@@ -244,6 +244,9 @@ def _exit_with_verb(
         sys.stdout.flush()
     except BrokenPipeError:
         os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
+    except UnicodeDecodeError as exc:  # raised mid-read by --file or strict-locale stdin: input error
+        print(f"Error: input is not valid UTF-8 ({exc.reason} at byte {exc.start}).", file=sys.stderr)
+        code = 2
     sys.exit(code)
 
 
