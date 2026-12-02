@@ -1,6 +1,16 @@
 # Foundry directions
 
 foundry directions -- reflect-mcp
+  iter-134
+    lenses: simplification-and-deletion
+    - Candidate A1 -- `pipeline.validate(text, result)` accepts the library's own `ExtractionResult`, so re-verifying an in-memory result works like re-verifying a saved one
+    - Candidate A2 -- An app that configured `logging` gets the pipeline's records through its own handlers, not as stray JSON on stderr
+    - Candidate A3 -- `validate` applies the unknown-key refusal to any `Mapping` a host hands it, not just `dict`
+    - Candidate B1 -- `--batch` validate rows hand `record["data"]` straight to `pipeline.validate`, deleting the CLI's copy of the caller-key rule that iter 133 moved into the library
+    - Candidate B2 -- One date-token scan: `_date_tokens` replaces `_find_date_span` and the copy of its scan that iter 131's `_check_date_order` added
+    - Candidate B3 -- Every committed field gets `provenance = []` once instead of in 4 branches, and the unreachable `except ValueError` in `_find_number_span` goes
+    winner: B2
+    ship: pending (not yet decided)
   iter-133
     lenses: hardening/DX, integration-and-adoption
     - Candidate A1 -- `validate --data -` exits 2 with one `Error:` line on a non-UTF-8 stdin byte, instead of a traceback and exit 1 (= needs_review)
@@ -10,7 +20,7 @@ foundry directions -- reflect-mcp
     - Candidate B2 -- The provider seam is public: `LLMClient`, `ScriptedLLMClient` and `run_heuristics` join `reflect_mcp.__all__`, so a user can plug in their own gateway client and test their integration offline without private imports
     - Candidate B3 -- A library host's own logging sees the pipeline's records: README §6 documents the existing hatch (attach a handler to the `reflect_mcp` logger before the first run) and a test executes it
     winner: B1
-    ship: pending (not yet decided)
+    ship: PUSHED 38b90b5
   iter-132
     lenses: new-capability, hardening/DX
     - Candidate A1 -- Dates written in common layouts the reader can't parse yet ground `invoice_date`: `15/03/24`, `15-03-2024`, `2024/03/15`, `15-Mar-2024`, `March 15th, 2024`, `Mar. 15, 2024`
@@ -960,4 +970,4 @@ foundry directions -- reflect-mcp
     - Candidate B3 -- Eval as a console-script verb: `reflect-mcp eval`
     winner: B1
     ship: PUSHED 78ab8ff
-96 scouted iterations
+97 scouted iterations

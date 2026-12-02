@@ -462,16 +462,11 @@ def _month_number(token: str) -> int:
     raise AssertionError(f"unreadable month token: {token!r}")
 
 
-def _find_date_span(iso_value: date, text: str) -> ProvenanceSpan | None:
-    """Find the first token in *text* that writes *iso_value* in a supported form."""
+def _date_tokens(iso_value: date, text: str) -> list[re.Match[str]]:
+    """Every token in *text* that writes *iso_value* in a supported form, in text order."""
     target = (iso_value.year, iso_value.month, iso_value.day)
-    # finditer yields in text order, so each pattern's first hit is its earliest.
-    firsts = (next((m for m in p.finditer(text) if target in _date_readings(m)), None) for p in _DATE_PATTERNS)
-    matches = [m for m in firsts if m is not None]
-    if not matches:
-        return None
-    first = min(matches, key=lambda m: m.start())
-    return ProvenanceSpan(start=first.start(), end=first.end())
+    tokens = (m for p in _DATE_PATTERNS for m in p.finditer(text) if target in _date_readings(m))
+    return sorted(tokens, key=re.Match.start)
 
 
 def _date_role_labels(target: tuple[int, int, int], text: str) -> list[bool]:
@@ -543,7 +538,7 @@ def _check_date_order(iso_value: date, value: str, text: str, report: HeuristicR
     if order is None:
         return
     target = (iso_value.year, iso_value.month, iso_value.day)
-    tokens = [m for p in _DATE_PATTERNS for m in p.finditer(text) if target in _date_readings(m)]
+    tokens = _date_tokens(iso_value, text)
 
     def proven(m: re.Match[str]) -> tuple[int, int, int]:
         a, b, y = int(m.group(1)), int(m.group(3)), int(m.group(4))
@@ -568,9 +563,9 @@ def _check_date(value: str, text: str, report: HeuristicReport) -> None:
     except ValueError:
         report.penalize("invoice_date", 0.2, f"date {value!r} is not ISO 8601 (YYYY-MM-DD)")
         return
-    span = _find_date_span(parsed, text)
-    if span is not None:
-        report.provenance["invoice_date"] = [span]
+    tokens = _date_tokens(parsed, text)
+    if tokens:
+        report.provenance["invoice_date"] = [ProvenanceSpan(start=tokens[0].start(), end=tokens[0].end())]
         _check_date_role(parsed, value, text, report)
         _check_date_order(parsed, value, text, report)
     else:
