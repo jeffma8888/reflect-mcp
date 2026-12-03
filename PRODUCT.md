@@ -56,7 +56,6 @@ tool surface, small deps, MIT, publication-safe.
 | 36 | One CLI argparse tree: `cli.run_extract`/`run_validate` parse via `__main__._build_top_parser`; cli.py's duplicate parser builders deleted (375→306; iter-81 A1 flipped #36's direction) | Med | Low | DONE (iter 81) |
 | 37 | `validate --batch`: verify a `{text, data}` JSONL corpus in one process (≈129 ms/doc → <1 ms/doc heuristics-only) | High | Low | DONE (iter 64) |
 | 38 | Heuristics-only `ok` says no Critic ran (notes) and logs `critic.skipped` (reason), not a fabricated `critique.done` | High | Low | DONE (iter 65) |
-| 39 | Omission detection: an explicit `"total": null` the source labels is flagged needs_review (`model_fields_set` guard: omitted key unchanged; 13-pin migration + golden inv-013; iter 89 reverted at PRESHIP by a `git archive HEAD` fixture, re-landed pinned to a fixed base) | High | Med | DONE (iter 90) |
 | 40 | `needs_review` flagged fields carry deterministic `suggestions` (source-labelled value + span; iter-107 B1 proto with omit-None serializer: 17 red, golden digest pins + base-heuristics swaps) | Med | Med | QUEUED |
 | 41 | Party-role grounding: a `vendor_name` found only on "Bill to"/"Ship to"/"Sold to"/"Deliver to" lines is penalized (0.3) | High | Low | DONE (iter 66) |
 | 42 | Date-role grounding: an `invoice_date` the source shows only on a "Due"/"Ship date" line is penalized | Med | Low | DONE (iter 71) |
@@ -87,8 +86,6 @@ tool surface, small deps, MIT, publication-safe.
 | 67 | Month/amount-label regexes get first-letter lookaheads + unique 3-letter month prefixes: `_MONTH_FIRST_RE` 3.9× faster, `run_heuristics` −36% on 297 KB, reports byte-identical (iter-82 A1) | Med | Low | DONE (iter 82) |
 | 68 | Currency-code shape check: a `currency` not matching `[A-Z]{3}` (`$`, `US Dollars`, `usd`) gets factor 0.2, not a silent grounded ok; golden inv-011 (iter-83 B1) | High | Low | DONE (iter 83) |
 | 69 | `.env.example` lists every `REFLECT_*` var src reads (missing both iter-61 floor vars) + two-way src↔template test (iter-83 A1) | Med | Low | QUEUED |
-| 70 | Non-ASCII hardening: `APRİL 3, 2026`/`ſep` month tokens read by the matching regex rule (KeyError → validate exit 3 / `make eval` crash), provenance spans index the original text (`İ` shifted every later span); seeded property test; golden inv-012 (iter-84 B2) | High | Low | DONE (iter 84) |
-| 71 | Currency grounded by its written name, word-bounded (`US Dollars`→USD, `Pounds Sterling`→GBP; not `AUS Dollars`, not bare `dollars`); golden coverage = every golden `expected` passes heuristics clean (iter-95 B2; new row priced at 22 count-pin reds) | Med | Low | DONE (iter 95) |
 | 72 | MCP `initialize` reports reflect-mcp's own `serverInfo.version` (was the mcp SDK's 1.28.1); `__version__`↔pyproject pin (iter-85 B1) | Med | Low | DONE (iter 85) |
 | 73 | One parse-and-retry loop: Generator + Critic share `parsing.complete_parsed` and one `_RETRY_DELAY_SECONDS`; retries/logs/errors identical, eval byte-identical (iter-86 B1; makes #26/#30 one-place) | Med | Low | DONE (iter 86) |
 | 74 | MCP hosts see tool `title` + `annotations` (readOnly, non-destructive, idempotent, openWorld) and a server `instructions` naming the `needs_review`/`flagged_fields` contract (iter-86 A1, iter-91 B1) | High | Low | DONE (iter 91) |
@@ -114,7 +111,6 @@ tool surface, small deps, MIT, publication-safe.
 | 94 | README §10 says logs go to stderr and lists all 10 `stage` events, AST-pinned two-way to src (iter-95 A2; 8/10 undocumented) | Med | Low | QUEUED |
 | 95 | Prompt key lists pinned to `EXTRACTION_FIELDS` / `CritiqueResult`+`FieldVerdict`; "versioned" prose made true (iter-95 A3; green on HEAD) | Med | Low | QUEUED |
 | 96 | Literal currency grounding is a case-insensitive substring: `Euro Parts` grounds EUR, `USDollars` grounds USD; word-bound it (iter-95 PM probe) | Med | Low | QUEUED |
-| 97 | `reflect-mcp --mcp-config` prints a paste-ready `mcpServers` block for this install (`sys.executable`, `-m reflect_mcp.server`, key as placeholder, never a secret) (iter-97 B1, preship-reverted: a test needed the `[server]` extra; re-landed iter-98 A1) | High | Low | DONE (iter 98) |
 | 98 | `extract`/`validate --help` epilog states exit codes 0/1/2/3 and the batch line rules, pinned to README §5 (iter-97 B3; not prototyped) | Med | Low | QUEUED |
 | 99 | Quality command prints its pass count: drop `-q` from pytest `addopts` (`uv run pytest -q` runs at `-qq` today) (iter-97 A3) | Low | Low | QUEUED |
 | 100 | `InvoiceData` keeps one `wrap` model validator: envelope unwrap + unknown-key check merged (iter-98 B1; 0 red, schema.py −11, 12k-row differential identical) | Low | Low | QUEUED |
@@ -154,7 +150,6 @@ tool surface, small deps, MIT, publication-safe.
 | 134 | A >4300-digit JSON int is `invalid JSON` (exit 2 / error row / paid retry), not a bare ValueError killing `--batch` with exit 1: `except ValueError` ×4 (iter-115 A1; 0 red) | Med | Low | CLI half DONE (iter 132); Generator retry half QUEUED |
 | 135 | Undecodable input bytes no longer lose a whole `--batch` or depend on locale: UTF-8 `errors="replace"` on `--file` + stdin (iter-115 A2; policy: replace vs error-row) | Med | Low | QUEUED |
 | 136 | Test suite carries no machine paths: iter-37/41 CLI subprocess tests drop the hard-coded `cwd`/`env`; a guard scans every `src`/`tests` `.py` (iter-116 B3; 0 red, no src diff) | High | Low | DONE (iter 116) |
-| 137 | Quality command stops paying real retry back-off: an autouse conftest fixture zeroes `parsing._RETRY_DELAY_SECONDS` in-process, opting out for `sleeps` recorders / `real_retry_delay` (iter-117 B1; 0 red, ~110→75 s, src untouched; product 0.5 s stays, unlike #26) | Med | Low | DONE (iter 117) |
 | 138 | Delete the fixed-SHA "red at base" history tests (70 tests, 13 files, ~20 s/run) and CI `fetch-depth: 0`; convert preservation checks (iter79) to golden pins first (iter-117 A2) | Med | Med | QUEUED |
 | 139 | Retire the machine-path guard's `EXEMPT`: concatenate test_iter80's fragments, drop its hard-coded owner token (remote-derived check generalises it) (iter-117 A1; 2 exemption pins) | Med | Low | QUEUED |
 | 140 | tools/list drops 40 auto pydantic schema `title`s (7454→6486 B per session; property named `title` survives) (iter-117 B2; 6 digest pins) | Low | Low | QUEUED |
@@ -166,23 +161,18 @@ tool surface, small deps, MIT, publication-safe.
 | 146 | CLI exit contract: a crash never exits 1 (= needs_review): >4300-digit int is invalid JSON (#134), unreadable `--file` exits 2 (#112), `_exit_with_verb` backstop exits 3 (iter-120 B1-B3; src +10/−5, 0 red) | Med | Low | input half DONE (iter 132); backstop-3 QUEUED |
 | 147 | Residual credit-note sign forms: trailing `-`, ` CR`, U+2013/U+2012/fullwidth dashes, `-USD 120.00`; fold in `_sign` `(?<!\w)` NIT (iter-120 A2; 9 forms, 18 wrong outcomes) | Med | Med | QUEUED |
 | 148 | `Amount due: 0.00` stops vouching for a paid invoice's grand total when a `Total` label exists (iter-120 A3; 2/2 silent ok) | Med | Med | QUEUED |
-| 149 | Error envelopes from a started run carry its `trace_id` (CLI, batch rows, MCP extract/validate, `exc.trace_id`), joining failures to their stderr logs; pre-run errors carry none; follow-up: terminal `pipeline.error` log event (iter-121 B1) | High | Low | DONE (iter 121) |
 | 150 | Adjustment reader hardening: line-scoped, skips subtotal/total role lines, last money token after label, so `Discount 15%: -18.00`, `Freight 12 kg`, `Total incl. shipping` stop false-alarming (iter-121 A1; 8/10 layouts, proto 0 red) | High | Low | QUEUED |
 | 151 | Golden-row pin paydown: test_iter119 module-level `== 13` collection abort + live-count/91.2% literal pins → `tests/_golden.py` derived constants; ship a real adjustment row inv-014 (iter-121 A2/A3; 47 reds today) | Med | Med | QUEUED |
 | 152 | `--mcp-config` under bedrock echoes `AWS_REGION`/`AWS_PROFILE` when set (never key/secret/token); bundle with #114 (iter-121 B2; 2 src lines, 0 red) | Low | Low | QUEUED |
-| 153 | Tools never raise again: `salvage()` treats a raising `trace_id` property as absent, so MCP extract/validate, CLI single and `--batch` envelope a foreign exception (exit 3) and a str `trace_id` still joins (iter-122 A1, OPERATOR pin) | High | Low | DONE (iter 122) |
 | 154 | Terminal `pipeline.error` log record (trace_id, error_type, failed_stage; never `str(exc)`) so a log consumer sees how every failed run ended (iter-122 A2; 3 src lines, 0 red) | Med | Low | QUEUED |
 | 155 | `pipeline.extract`: merge the two back-to-back `try/except: _tag; raise` blocks into one (net −4 lines; tags a `generate.done` log failure too); land before/with #154 (iter-122 B2; 0 red) | Low | Low | QUEUED |
 | 156 | Re-verify lineage: `validate` of a stored envelope logs its str `trace_id` as `source_trace_id` on `validate.start` (CLI single/batch, MCP); keep cli.py at 306 lines (iter-122 A3) | Med | Low | QUEUED |
-| 157 | Provider calls get an explicit 120 s per-attempt request timeout (`Anthropic`/`OpenAI` built with `timeout=`; SDK default 600 s), so a stalled endpoint holds one call ≤ ~6 min, not ~30 (iter-123 B1; 3 pin reds re-specced, eval unchanged) | High | Low | DONE (iter 123) |
 | 158 | Opt-in `--fast-review`: skip the paid Critic once one committed field is already heuristics-doomed (7/13 golden rows; 26 → 19 calls); needs a golden row where only the Critic flags a 2nd wrong field (iter-123 B2; trust-sensitive) | Med | Med | QUEUED |
 | 159 | Critic prompt's candidate-extraction block as compact JSON (`separators=(",", ":")`, −0.9% Critic input bytes; 2 prompt-rebuild test helpers change) (iter-123 B3) | Low | Low | QUEUED |
-| 160 | `--batch` workers share one pipeline (one SDK client per role per run; -c N built N pipelines/2N clients), deleting `_line_processor`'s per-thread machinery; README §5 + docstring match MCP (iter-124 A2; 4 line-pin literals) | High | Low | DONE (iter 124) |
 | 161 | Generator near-miss amount `"1,234.50"`/`"$1,234.50"` coerced on call 1 instead of a paid retry + 0.5 s (amount half only; int `invoice_number` waits for #54 token grounding) (iter-124 A1) | Med | Low | DONE (iter 130) |
 | 162 | `--batch` reuses the verification of an exact-duplicate line (64 → 2 calls for 32 copies); errors never memoised, fresh trace_id + reuse note, opt-out flag (iter-124 A3) | Med | Med | QUEUED |
 | 163 | Flag `reason`s stop saying "not found in source text" for a sign/decimal-comma miss whose digits are present, and the arithmetic reason names tried adjustments; module docstring catalogue updated (iter-124 B1; append-only) | Med | Low | QUEUED |
 | 164 | MCP tool descriptions + `ToolResult.__doc__` name the `trace_id` key on errors from a started run (iter-121 drift; iter-124 B2; ~0 red) | Low | Low | QUEUED |
-| 165 | Two-invoice input escalates: ≥2 distinct line-initial invoice-number labels flag `invoice_number` ("more than one document"), so a stitched record is never silent `ok`; derived golden pairs (iter-125 B2; 0 golden FA, eval unchanged) | High | Low | DONE (iter 125) |
 | 166 | Critic/Generator prompts match shipped rules: arithmetic counts labelled shipping/fee/discount, credit notes keep the minus; drift test ties `_ADJUSTMENT_LABELS` to critic.txt (iter-125 A1; 0 red, paid-behaviour change) | Med | Low | QUEUED |
 | 167 | Conflicting labels: the same role label (e.g. `Total` twice, a CORRECTED block) with ≥2 distinct values flags that field; abstain on 0.00/amount-due/excl-incl (iter-125 B1; 2/2 silent ok) | Med | Med | QUEUED |
 | 168 | MCP `review_extraction` prompt renders a needs_review payload as a human checklist, ending in a `validate` call; `hasattr(mcp, "prompt")` guard for 6 stub modules (iter-125 B3) | Med | Low | QUEUED |
@@ -192,12 +182,10 @@ tool surface, small deps, MIT, publication-safe.
 | 172 | Injection-only evidence: a field grounded only on a line addressed to the model ("ignore previous instructions", "note to the AI") is penalized; abstains if the value appears elsewhere (iter-126 A2; unprototyped) | Med | Med | QUEUED |
 | 173 | Explicit null `invoice_number` beside exactly one line-initial invoice-number label is an omission (reuses iter-125 reader; land after #174) (iter-126 A3) | Med | Low | QUEUED |
 | 174 | Doc-count regex hardening: `Invoice 1 of 2`/`INVOICE 1/2`, dated `Invoice 2024-03-15`, `Invoice2go`/`Invoice note5` stop counting as 2nd invoice (iter-126 B1; 8/8 false needs_review) | Med | Low | QUEUED |
-| 175 | `--mcp-config` copies the active provider's endpoint vars (`ANTHROPIC_BASE_URL`/`OPENAI_BASE_URL`; bedrock `AWS_REGION`/`AWS_PROFILE`) into the block; a base URL with userinfo/query exits 2 (iter-127 B1; HEAD drops `AWS_REGION` → us-east-1) | High | Low | DONE (iter 127) |
 | 176 | Decimal tax rate (`Sales Tax 8.25%: 16.50`) stops being read as the tax amount; rate-annotated tax lines abstain (iter-127 A1; 1/1 false needs_review with false reason) | Med | Low | QUEUED |
 | 177 | Net-total veto widens to `Total (HT)`/`Total HTVA`/`Total hors taxes`/`Total net(to)` (iter-127 A2; 5/5 silent ok on partial extraction); sibling: `Net à payer` read as subtotal | Med | Low | QUEUED |
 | 178 | CLI defaults to `REFLECT_FIELD/OVERALL_THRESHOLD` floor so CI pre-screen matches the MCP server; flags stay authoritative; reverses README §7 note (iter-127 B3) | Med | Low | QUEUED |
 | 179 | `--file` opens with the stdin error policy so a non-UTF-8 line is one error row, not a traceback losing the batch (iter-127 A3, re-pitch of iter-126 B3; cli.py pins: edit in place) | Low | Low | QUEUED |
-| 180 | OPERATOR pin: `--mcp-config` refuses a base URL containing `#` (fragment) or `;` (params) with exit 2, value never printed; README says other base URLs print as-is (iter-128 A1; HEAD leaked `#sk-…`/`;key=sk-…` at rc 0) | High | Low | DONE (iter 128) |
 | 181 | `--mcp-config` exits 2 on a `REFLECT_FIELD/OVERALL_THRESHOLD` outside [0, 1] / nan / non-number (pasted server errors every call); parity test vs `tools._env_floor` (iter-128 A2; 0 red stacked) | Med | Low | QUEUED |
 | 182 | `--mcp-config --mcp-host vscode` prints the `.vscode/mcp.json` `servers` shape; README names hosts the default block fits (iter-128 A3; 4 `--help` byte pins; host schema unverified offline) | Med | Med | QUEUED |
 | 183 | One eval-contract test replaces the 16 `make eval` subprocess + 7 README-block re-pins, so a golden row stops costing 53 reds (iter-128 B2; golden set frozen since iter 90) | Med | Med | QUEUED |
@@ -221,8 +209,13 @@ tool surface, small deps, MIT, publication-safe.
 | 201 | Host root logging gets pipeline records, not stray stderr JSON (iter-134 A2) | Med | Med | QUEUED |
 | 202 | Unknown-key refusal covers any `Mapping`, e.g. `MappingProxyType` (iter-134 A3) | Med | Low | QUEUED |
 | 203 | `--batch` validate delegates the caller-key check to `pipeline.validate` (iter-134 B1) | Low | Low | QUEUED |
+| 204 | Generator reads sign-first amounts `-$108.00`/`-€1,234.50`/`-USD 108.00` on call 1, no paid retry (iter-135 B1; #161 tail) | Med | Low | DONE (iter 135) |
+| 205 | schema.py: one bool-refusing `_Grade` type replaces 2 Critic validators (iter-135 A1; −8) | Low | Low | QUEUED |
+| 206 | `_check_date` scans the doc once for role+order (iter-135 B2; −20% heuristics CPU) | Low | Low | QUEUED |
 
 ## Done ledger
+
+_Spent DONE roadmap rows are archived verbatim in `PRODUCT_ARCHIVE.md`._
 
 - iter 01 — CLI extract verb: pipe-friendly `reflect-mcp extract` (stdin/file → JSON stdout, exit 0/1/2)
 - iter 02 — Structured error envelope on CLI pipeline failure (exit 3, JSON on stdout)
@@ -320,3 +313,4 @@ tool surface, small deps, MIT, publication-safe.
 - iter 132 — Unreadable/non-UTF-8 input or a >4300-digit `--data` int exits 2 + one `Error:` line, not rc 1 (#146)
 - iter 133 — Library `pipeline.validate` accepts a dict or stored envelope; a typo key raises like CLI `--data` (#193)
 - iter 134 — One date-token scan feeds invoice_date provenance and the order check; no behavior change (#199)
+- iter 135 — Generator reads `-$108.00`-style credit amounts on call 1; callers stay strict (#204)

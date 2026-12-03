@@ -17,7 +17,6 @@ import json
 import logging
 import os
 import re
-import shutil
 import subprocess
 import sys
 from datetime import date
@@ -228,23 +227,6 @@ def test_eb8_one_scan_substring_once():
 def test_eb8_line_cap():
     n = len(HEURISTICS_PY.read_text(encoding="utf-8").splitlines())
     assert n <= 643, n
-
-
-# ---------------------------------------------------------------- EB9
-
-
-def test_eb9_diff_confined_to_heuristics():
-    if shutil.which("git") is None or not (REPO / ".git").exists():
-        pytest.skip("not a git checkout")
-    proc = subprocess.run(
-        ["git", "diff", "--name-only", "HEAD", "--", "src", "eval", "README.md"],
-        cwd=str(REPO), capture_output=True, text=True, timeout=60,
-    )
-    if proc.returncode != 0:
-        pytest.skip("git diff unavailable: " + proc.stderr[-200:])
-    changed = {line.strip() for line in proc.stdout.splitlines() if line.strip()}
-    # After the ship commit the diff is empty; before it, only heuristics.py.
-    assert changed <= {"src/reflect_mcp/heuristics.py"}, changed
 
 
 # ---------------------------------------------------------------- EB10

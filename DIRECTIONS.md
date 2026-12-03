@@ -1,6 +1,16 @@
 # Foundry directions
 
 foundry directions -- reflect-mcp
+  iter-135
+    lenses: performance-and-throughput
+    - Candidate A1 -- One bool-refusing `_Grade` type replaces the two copy-paste Critic-confidence validators in schema.py
+    - Candidate A2 -- Every committed field gets `provenance = []` once in `run_heuristics`, and `_find_number_span` loses its unreachable `except ValueError` (roadmap #127, re-priced after iter 134)
+    - Candidate A3 -- `parsing._strip_code_fences` drops its re-check that a fence-led text starts with a fence, plus the iter-134 working-tree diff pin that reds every non-heuristics pre-commit run
+    - Candidate B1 -- A Generator credit-note amount written `-$1,234.50` / `-€1,234.50` / `-USD 108.00` is read on call 1, not bought again with a second paid Generator call plus a 0.5 s sleep
+    - Candidate B2 -- Date grounding scans the document once: `_check_date` finds every date token in one pass and hands it to the role and order checks, so `run_heuristics` is −20% on long documents with byte-identical reports
+    - Candidate B3 -- The quality command stops paying `git clone` once per isolation test: the committed-clone tests share one session-scoped clone, about 8 s off the 127 s suite
+    winner: B1
+    ship: pending (not yet decided)
   iter-134
     lenses: simplification-and-deletion
     - Candidate A1 -- `pipeline.validate(text, result)` accepts the library's own `ExtractionResult`, so re-verifying an in-memory result works like re-verifying a saved one
@@ -10,7 +20,7 @@ foundry directions -- reflect-mcp
     - Candidate B2 -- One date-token scan: `_date_tokens` replaces `_find_date_span` and the copy of its scan that iter 131's `_check_date_order` added
     - Candidate B3 -- Every committed field gets `provenance = []` once instead of in 4 branches, and the unreachable `except ValueError` in `_find_number_span` goes
     winner: B2
-    ship: pending (not yet decided)
+    ship: PUSHED 343f0cc
   iter-133
     lenses: hardening/DX, integration-and-adoption
     - Candidate A1 -- `validate --data -` exits 2 with one `Error:` line on a non-UTF-8 stdin byte, instead of a traceback and exit 1 (= needs_review)
@@ -970,4 +980,4 @@ foundry directions -- reflect-mcp
     - Candidate B3 -- Eval as a console-script verb: `reflect-mcp eval`
     winner: B1
     ship: PUSHED 78ab8ff
-97 scouted iterations
+98 scouted iterations

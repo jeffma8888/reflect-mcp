@@ -19,8 +19,7 @@ _AMOUNT_FIELDS = ("subtotal", "tax", "total")
 # amount. Only unambiguous forms match: a group needs a fraction (`1,234` could
 # be EU 1.234) and ASCII digits/spaces only, so anything else still retries.
 _NEAR_MISS_AMOUNT_RE = re.compile(
-    r"(?:[$£€¥]|[A-Z]{3} ?)?"
-    r"(?P<sign>-)?"
+    r"(?P<sign>-)?(?:[$£€¥]|[A-Z]{3} ?)?(?(sign)|(?P<sign2>-)?)"  # one minus, either side
     r"(?P<number>\d{1,3}(?:,\d{3})+\.\d+|\d{1,3}(?: \d{3})+\.\d+|\d+(?:\.\d+)?)"
     r"(?: ?[A-Z]{3})?",
     re.ASCII,
@@ -44,7 +43,7 @@ def _near_miss_amount(value: Any) -> Any:
     if match is None:
         return value
     number = float(match["number"].replace(",", "").replace(" ", ""))
-    return -number if match["sign"] else number
+    return -number if match["sign"] or match["sign2"] else number
 
 
 class GeneratorError(RuntimeError):

@@ -1,0 +1,18 @@
+# reflect-mcp roadmap archive
+
+Spent DONE rows moved verbatim out of the `PRODUCT.md` roadmap table (iter 135 paydown) to keep the index small.
+
+| # | Feature | Value | Effort | Status |
+|---|---|---|---|---|
+| 39 | Omission detection: an explicit `"total": null` the source labels is flagged needs_review (`model_fields_set` guard: omitted key unchanged; 13-pin migration + golden inv-013; iter 89 reverted at PRESHIP by a `git archive HEAD` fixture, re-landed pinned to a fixed base) | High | Med | DONE (iter 90) |
+| 70 | Non-ASCII hardening: `APRİL 3, 2026`/`ſep` month tokens read by the matching regex rule (KeyError → validate exit 3 / `make eval` crash), provenance spans index the original text (`İ` shifted every later span); seeded property test; golden inv-012 (iter-84 B2) | High | Low | DONE (iter 84) |
+| 71 | Currency grounded by its written name, word-bounded (`US Dollars`→USD, `Pounds Sterling`→GBP; not `AUS Dollars`, not bare `dollars`); golden coverage = every golden `expected` passes heuristics clean (iter-95 B2; new row priced at 22 count-pin reds) | Med | Low | DONE (iter 95) |
+| 97 | `reflect-mcp --mcp-config` prints a paste-ready `mcpServers` block for this install (`sys.executable`, `-m reflect_mcp.server`, key as placeholder, never a secret) (iter-97 B1, preship-reverted: a test needed the `[server]` extra; re-landed iter-98 A1) | High | Low | DONE (iter 98) |
+| 137 | Quality command stops paying real retry back-off: an autouse conftest fixture zeroes `parsing._RETRY_DELAY_SECONDS` in-process, opting out for `sleeps` recorders / `real_retry_delay` (iter-117 B1; 0 red, ~110→75 s, src untouched; product 0.5 s stays, unlike #26) | Med | Low | DONE (iter 117) |
+| 149 | Error envelopes from a started run carry its `trace_id` (CLI, batch rows, MCP extract/validate, `exc.trace_id`), joining failures to their stderr logs; pre-run errors carry none; follow-up: terminal `pipeline.error` log event (iter-121 B1) | High | Low | DONE (iter 121) |
+| 153 | Tools never raise again: `salvage()` treats a raising `trace_id` property as absent, so MCP extract/validate, CLI single and `--batch` envelope a foreign exception (exit 3) and a str `trace_id` still joins (iter-122 A1, OPERATOR pin) | High | Low | DONE (iter 122) |
+| 157 | Provider calls get an explicit 120 s per-attempt request timeout (`Anthropic`/`OpenAI` built with `timeout=`; SDK default 600 s), so a stalled endpoint holds one call ≤ ~6 min, not ~30 (iter-123 B1; 3 pin reds re-specced, eval unchanged) | High | Low | DONE (iter 123) |
+| 160 | `--batch` workers share one pipeline (one SDK client per role per run; -c N built N pipelines/2N clients), deleting `_line_processor`'s per-thread machinery; README §5 + docstring match MCP (iter-124 A2; 4 line-pin literals) | High | Low | DONE (iter 124) |
+| 165 | Two-invoice input escalates: ≥2 distinct line-initial invoice-number labels flag `invoice_number` ("more than one document"), so a stitched record is never silent `ok`; derived golden pairs (iter-125 B2; 0 golden FA, eval unchanged) | High | Low | DONE (iter 125) |
+| 175 | `--mcp-config` copies the active provider's endpoint vars (`ANTHROPIC_BASE_URL`/`OPENAI_BASE_URL`; bedrock `AWS_REGION`/`AWS_PROFILE`) into the block; a base URL with userinfo/query exits 2 (iter-127 B1; HEAD drops `AWS_REGION` → us-east-1) | High | Low | DONE (iter 127) |
+| 180 | OPERATOR pin: `--mcp-config` refuses a base URL containing `#` (fragment) or `;` (params) with exit 2, value never printed; README says other base URLs print as-is (iter-128 A1; HEAD leaked `#sk-…`/`;key=sk-…` at rc 0) | High | Low | DONE (iter 128) |
