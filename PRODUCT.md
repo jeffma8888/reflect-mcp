@@ -197,7 +197,7 @@ tool surface, small deps, MIT, publication-safe.
 | 189 | MCP `_INSTRUCTIONS` says a 'more than one document' reason means split and re-extract each invoice (iter-130 B3; 587/600 chars, 1 sha re-pin) | Low | Low | QUEUED |
 | 190 | README §6/§7 list the amount forms the Generator coerces on call 1 vs those that still retry (`$-1,234.50` vs `-$1,234.50`); a test executes the README lists (iter-131 A1; 0 src) | Low | Low | QUEUED |
 | 191 | `--batch` notes a row whose (vendor_name, normalised invoice_number) repeats an earlier row: possible double payment (iter-131 B2; vision fit unsettled, cli.py line pins) | Med | Med | QUEUED |
-| 192 | Two-digit-year numeric dates (`15/03/24`) ground `invoice_date`; today `2024-03-15` is a false 'not found in source text' (iter-131 B1 finding) | Med | Low | QUEUED |
+| 192 | Two-digit-year and dash numeric dates (`15/03/24`, `15-03-2024`) ground `invoice_date` + feed role/order checks; was a false 'not found' (iter-137 B2) | Med | Low | DONE (iter 137) |
 | 193 | Library `pipeline.validate(text, data)` takes a dict / stored envelope under the CLI/MCP unknown-key rule: typo raises, no AttributeError (iter-133 B1; 1 pin re-pin, eval identical) | High | Low | DONE (iter 133) |
 | 194 | `validate --data -` with a non-UTF-8 stdin byte exits 2 + one `Error:` line under a strict locale, dropping the README caveat (iter-133 A1; tail of #146) | Low | Low | QUEUED |
 | 195 | `--mcp-config` refuses (exit 2) a `REFLECT_*_THRESHOLD` env value the printed server rejects on every call; reuse `tools._env_floor` (iter-133 A2) | Med | Low | QUEUED |
@@ -215,6 +215,7 @@ tool surface, small deps, MIT, publication-safe.
 | 207 | Generator amount placeholder `""`/`N/A`/`null`/`-` read as null on call 1; needs a subtotal/tax omission check first (silent ok) (iter-136 A2) | Low | Med | QUEUED |
 | 208 | README §5/§7 list which amount strings `extract` coerces on call 1 vs retries; `validate` stays strict; test executes each form (iter-136 B2; after #207) | Med | Low | QUEUED |
 | 209 | README §6 offline-testing snippet: `reflect_mcp.scripted.ScriptedLLMClient` + manual pipeline, exec'd by a test (iter-136 B3; 0 red) | Low | Low | QUEUED |
+| 210 | README §7/§10 null contract names both null-flag exceptions (`total`, `invoice_number`); census guard (iter-137 A1) | Med | Low | QUEUED |
 
 ## Done ledger
 
@@ -318,3 +319,4 @@ _Spent DONE roadmap rows are archived verbatim in `PRODUCT_ARCHIVE.md`._
 - iter 134 — One date-token scan feeds invoice_date provenance and the order check; no behavior change (#199)
 - iter 135 — Generator reads `-$108.00`-style credit amounts on call 1; callers stay strict (#204)
 - iter 136 — Heuristics docstring + README name the date-order and document-count checks; `_check_*` guard (#188)
+- iter 137 — Dash and 2-digit-year numeric dates (`15-03-24`) ground `invoice_date`; role/order checks see them (#192)

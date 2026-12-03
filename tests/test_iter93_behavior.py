@@ -372,12 +372,17 @@ def test_eb6_spec_example_both_orders():
 
 # ---- EB7 ---------------------------------------------------------------------
 def test_eb7_every_date_pattern_captures_a_four_digit_year():
+    # Re-specced iter 137 (#192): the numeric pattern also reads a 2-digit year
+    # as 20YY; the month-name patterns still require 4 digits.
     assert len(h._DATE_PATTERNS) == 4
     for p in h._DATE_PATTERNS:
-        assert r"(\d{4})" in p.pattern, p.pattern
-        assert p.search("03/14/26") is None
+        assert r"(\d{4}" in p.pattern, p.pattern
         assert p.search("March 1, 26") is None
         assert p.search("14 March 26") is None
+        if p is h._NUMERIC_DATE_RE:
+            assert h._date_readings(p.search("03/14/26")) == {(2026, 3, 14), (2026, 14, 3)}
+        else:
+            assert p.search("03/14/26") is None
 
 
 def test_eb7_golden_date_tokens_contain_their_year():

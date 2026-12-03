@@ -10,7 +10,8 @@ combines both. Concretely we check:
   - arithmetic:  does subtotal + tax reconcile to total?
   - date format: does invoice_date parse as ISO 8601?
   - date grounding: does that ISO date appear in the source in some supported
-                 written form (ISO, numeric slash/dot, or English month name)?
+                 written form (ISO, numeric slash/dot/dash such as DD-MM-YYYY or
+                 DD/MM/YY with a 2-digit year read as 20YY, or English month name)?
   - amount-role grounding: a grounded subtotal/tax/total must match one of the
                  numbers the source *labels* for that role (e.g. "Total: 75.00"),
                  so a swapped amount or a stray number can't pass on presence alone.
@@ -102,9 +103,16 @@ _MONTH_RE = _lookahead(_MONTH_NAMES) + "(?:" + "|".join(_MONTH_BRANCHES) + ")"
 _MONTH_READERS = tuple(re.compile(b, re.IGNORECASE) for b in _MONTH_BRANCHES)
 
 # Supported written date forms. Digit-boundary lookarounds stop a date token
-# from matching inside a longer digit run (e.g. "12026-03-145").
+# from matching inside a longer digit run (e.g. "12026-03-145"). Only the newly
+# admitted numeric shapes (a dash separator or a 2-digit year) also refuse a
+# word+separator prefix or separator+digit tail ("INV-15-03-24"); group 1 marks the
+# legacy 4-digit slash/dot shape, which keeps its old matching so unspaced ranges
+# ("25/03/2024-31/03/2024") and "INV/15/03/2024" still read as dates.
 _ISO_DATE_RE = re.compile(r"(?<!\d)(\d{4})-(\d{2})-(\d{2})(?!\d)")
-_NUMERIC_DATE_RE = re.compile(r"(?<!\d)(\d{1,2})([/.])(\d{1,2})\2(\d{4})(?!\d)")
+_NUMERIC_DATE_RE = re.compile(
+    r"(?<!\d)(?:(?=\d{1,2}([/.])\d{1,2}\1\d{4}(?!\d))|(?<!\w[/.-]))"
+    r"(\d{1,2})([/.-])(\d{1,2})\3(\d{4}(?!\d)(?(1)|(?![/.-]\d))|\d{2}(?!\d)(?![/.-]\d))"
+)
 _MONTH_FIRST_RE = re.compile(
     rf"(?<![a-z])({_MONTH_RE})\s+(\d{{1,2}}),?\s+(\d{{4}})(?!\d)", re.IGNORECASE
 )
@@ -449,7 +457,7 @@ def _date_readings(match: re.Match[str]) -> set[tuple[int, int, int]]:
         y, m, d = match.group(1, 2, 3)
         return {(int(y), int(m), int(d))}
     if match.re is _NUMERIC_DATE_RE:
-        a, b, y = int(match.group(1)), int(match.group(3)), int(match.group(4))
+        a, b, y = int(match.group(2)), int(match.group(4)), _year(match.group(5))
         return {(y, a, b), (y, b, a)}
     if match.re is _MONTH_FIRST_RE:
         mon, d, y = match.group(1, 2, 3)
@@ -458,6 +466,11 @@ def _date_readings(match: re.Match[str]) -> set[tuple[int, int, int]]:
     else:  # a new pattern was added without a reader here
         raise AssertionError(f"unhandled date pattern: {match.re.pattern}")
     return {(int(y), _month_number(mon), int(d))}
+
+
+def _year(token: str) -> int:
+    """A numeric token's year; 2 digits read as 20YY, since invoices are recent and one window beats guessing."""
+    return int(token) + 2000 if len(token) == 2 else int(token)
 
 
 def _month_number(token: str) -> int:
@@ -483,9 +496,9 @@ def _date_role_labels(target: tuple[int, int, int], text: str) -> list[bool]:
     the "Due" label belongs to Y alone and X stays neutral.
     """
     labelled: list[bool] = []
-    year = str(target[0])
+    year = str(target[0])[2:]
     for line in text.split("\n"):
-        if year not in line:  # every date pattern writes the year as 4 digits
+        if year not in line:  # every date pattern writes at least the year's last 2 digits
             continue
         tokens = sorted(
             (m for pattern in _DATE_PATTERNS for m in pattern.finditer(line)),
@@ -525,7 +538,7 @@ def _proven_numeric_order(text: str) -> str | None:
     """
     orders: set[str] = set()
     for m in _NUMERIC_DATE_RE.finditer(text):
-        a, b = int(m.group(1)), int(m.group(3))
+        a, b = int(m.group(2)), int(m.group(4))
         if 13 <= a <= 31 and 1 <= b <= 12:
             orders.add("day-first")
         elif 13 <= b <= 31 and 1 <= a <= 12:
@@ -547,7 +560,7 @@ def _check_date_order(iso_value: date, value: str, text: str, report: HeuristicR
     tokens = _date_tokens(iso_value, text)
 
     def proven(m: re.Match[str]) -> tuple[int, int, int]:
-        a, b, y = int(m.group(1)), int(m.group(3)), int(m.group(4))
+        a, b, y = int(m.group(2)), int(m.group(4)), _year(m.group(5))
         return (y, a, b) if order == "month-first" else (y, b, a)
 
     if tokens and all(m.re is _NUMERIC_DATE_RE and proven(m) != target for m in tokens):
