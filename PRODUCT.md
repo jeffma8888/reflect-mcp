@@ -148,7 +148,7 @@ tool surface, small deps, MIT, publication-safe.
 | 132 | MCP `instructions` + `extract` description stop saying error = nothing extracted: error `data` is unverified, pass it to `validate`; payload-tied drift test (iter-112 B1; 3 pins) | High | Low | DONE (iter 112) |
 | 133 | README §5 exit-code line: out-of-range `--field-threshold` is exit 3 (built at pipeline build), executed by a test (iter-112 B2; 0 red) | Low | Low | QUEUED |
 | 134 | A >4300-digit JSON int is `invalid JSON` (exit 2 / error row / paid retry), not a bare ValueError killing `--batch` with exit 1: `except ValueError` ×4 (iter-115 A1; 0 red) | Med | Low | DONE (CLI iter 132; model retry + RecursionError iter 138) |
-| 135 | Undecodable input bytes no longer lose a whole `--batch` or depend on locale: UTF-8 `errors="replace"` on `--file` + stdin (iter-115 A2; policy: replace vs error-row) | Med | Low | QUEUED |
+| 135 | Undecodable input bytes no longer lose a whole `--batch` or depend on locale: UTF-8 `errors="replace"` on `--file` + stdin (iter-115 A2; policy: replace vs error-row) | Med | Low | DONE (iter 139; policy: strict exit 2) |
 | 136 | Test suite carries no machine paths: iter-37/41 CLI subprocess tests drop the hard-coded `cwd`/`env`; a guard scans every `src`/`tests` `.py` (iter-116 B3; 0 red, no src diff) | High | Low | DONE (iter 116) |
 | 138 | Delete the fixed-SHA "red at base" history tests (70 tests, 13 files, ~20 s/run) and CI `fetch-depth: 0`; convert preservation checks (iter79) to golden pins first (iter-117 A2) | Med | Med | QUEUED |
 | 139 | Retire the machine-path guard's `EXEMPT`: concatenate test_iter80's fragments, drop its hard-coded owner token (remote-derived check generalises it) (iter-117 A1; 2 exemption pins) | Med | Low | QUEUED |
@@ -199,7 +199,7 @@ tool surface, small deps, MIT, publication-safe.
 | 191 | `--batch` notes a row whose (vendor_name, normalised invoice_number) repeats an earlier row: possible double payment (iter-131 B2; vision fit unsettled, cli.py line pins) | Med | Med | QUEUED |
 | 192 | Two-digit-year and dash numeric dates (`15/03/24`, `15-03-2024`) ground `invoice_date` + feed role/order checks; was a false 'not found' (iter-137 B2) | Med | Low | DONE (iter 137) |
 | 193 | Library `pipeline.validate(text, data)` takes a dict / stored envelope under the CLI/MCP unknown-key rule: typo raises, no AttributeError (iter-133 B1; 1 pin re-pin, eval identical) | High | Low | DONE (iter 133) |
-| 194 | `validate --data -` with a non-UTF-8 stdin byte exits 2 + one `Error:` line under a strict locale, dropping the README caveat (iter-133 A1; tail of #146) | Low | Low | QUEUED |
+| 194 | `validate --data -` with a non-UTF-8 stdin byte exits 2 + one `Error:` line under a strict locale, dropping the README caveat (iter-133 A1; tail of #146) | Low | Low | DONE (iter 139) |
 | 195 | `--mcp-config` refuses (exit 2) a `REFLECT_*_THRESHOLD` env value the printed server rejects on every call; reuse `tools._env_floor` (iter-133 A2) | Med | Low | QUEUED |
 | 196 | Critic reply grading unknown field names / wrong top-level key is retried with the error, not 1-call "no verdict" for all (iter-133 A3; retry-vs-error trade-off) | Med | Med | QUEUED |
 | 197 | Public provider seam: `LLMClient` + `ScriptedLLMClient` in `reflect_mcp.__all__`, README "bring your own client" snippet exec'd by a test (iter-133 B2; 4 `__all__` pins) | Med | Low | QUEUED |
@@ -216,6 +216,8 @@ tool surface, small deps, MIT, publication-safe.
 | 208 | README §5/§7 list which amount strings `extract` coerces on call 1 vs retries; `validate` stays strict; test executes each form (iter-136 B2; after #207) | Med | Low | QUEUED |
 | 209 | README §6 offline-testing snippet: `reflect_mcp.scripted.ScriptedLLMClient` + manual pipeline, exec'd by a test (iter-136 B3; 0 red) | Low | Low | QUEUED |
 | 210 | README §7/§10 null contract names both null-flag exceptions (`total`, `invoice_number`); census guard (iter-137 A1) | Med | Low | QUEUED |
+| 211 | Critic provider error (timeout/429/5xx) keeps the paid Generator extraction as envelope `data` (iter-139 A1) | Med | Med | QUEUED |
+| 212 | Malformed Bedrock response body raises one clear provider error, not `AttributeError`/`TypeError` (iter-139 A3) | Low | Low | QUEUED |
 
 ## Done ledger
 
@@ -321,3 +323,4 @@ _Spent DONE roadmap rows are archived verbatim in `PRODUCT_ARCHIVE.md`._
 - iter 136 — Heuristics docstring + README name the date-order and document-count checks; `_check_*` guard (#188)
 - iter 137 — Dash and 2-digit-year numeric dates (`15-03-24`) ground `invoice_date`; role/order checks see them (#192)
 - iter 138 — >4300-digit or over-deep JSON model reply is retried, Critic keeps `data`; CLI exits 2, not 1 (#134)
+- iter 139 — Non-UTF-8 stdin (source, `--batch`, `--data -`) exits 2 under any locale, not `ok` (#194, #135)

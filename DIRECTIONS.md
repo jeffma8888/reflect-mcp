@@ -1,6 +1,16 @@
 # Foundry directions
 
 foundry directions -- reflect-mcp
+  iter-139
+    lenses: hardening/DX, integration-and-adoption
+    - Candidate A1 -- A Critic *provider* error (timeout, 429, 5xx) after the paid Generator call keeps the extraction as `data`, the same as a Critic parse failure already does
+    - Candidate A2 -- A non-UTF-8 stdin byte exits 2 whatever the locale, so `C.UTF-8` (the Docker `python:` image default) and `PYTHONUTF8=1` stop turning bad bytes into a silent `ok` with lone surrogates (roadmap #135 + #194)
+    - Candidate A3 -- A malformed Bedrock response envelope raises one clear provider error instead of a bare `AttributeError`/`TypeError`/`RecursionError` from inside `BedrockClient.complete` (iter-138 ENG/FINAL forwarded follow-up)
+    - Candidate B1 -- Every `--batch` output row carries its 1-based input `line`, so rows join to input without an `id` even when blank lines are skipped (roadmap #25 remainder)
+    - Candidate B2 -- `validate --batch` rows that carry `expected` get a per-row trust `grade` (wrong / caught / silent-wrong / false alarms), bringing the eval's grader to a user's own corpus (roadmap #60, narrowed)
+    - Candidate B3 -- `reflect-mcp --output-schema` prints the result-row JSON Schema that MCP hosts already get as `outputSchema`, for CLI/CI consumers (roadmap #115)
+    winner: A2
+    ship: pending (not yet decided)
   iter-138
     lenses: new-capability, hardening/DX
     - Candidate A1 -- Month-name dates in common layouts (`15-Mar-2024`, `15/Mar/2024`, `15.Mar.2024`, `March 15th, 2024`, `15th March 2024`, `Mar. 15, 2024`, `15 Mar. 2024`) ground `invoice_date` instead of a false "not found in source text"
@@ -10,7 +20,7 @@ foundry directions -- reflect-mcp
     - Candidate B2 -- A deeply nested JSON `--data` or `--batch` line exits 2 or becomes one error row, instead of a traceback that exits 1 (= `needs_review`) and drops the rest of the batch
     - Candidate B3 -- Library `validate` applies the unknown-key refusal and the stored-envelope unwrap to any `Mapping`, not only `dict` (roadmap #202)
     winner: B1
-    ship: pending (not yet decided)
+    ship: PUSHED a1e32a0
   iter-137
     lenses: new-capability
     - Candidate A1 -- README stops telling users a null field is never flagged except `total`: since iter 125 a null `invoice_number` on a two-invoice source is flagged too, and a guard ties the prose to the null fields the gate can actually flag
@@ -1010,4 +1020,4 @@ foundry directions -- reflect-mcp
     - Candidate B3 -- Eval as a console-script verb: `reflect-mcp eval`
     winner: B1
     ship: PUSHED 78ab8ff
-101 scouted iterations
+102 scouted iterations

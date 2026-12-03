@@ -147,6 +147,10 @@ def main() -> None:
         server_main()
         return
 
+    if hasattr(sys.stdin, "reconfigure"):  # in-process callers swap in io.StringIO, which has none
+        # Strict UTF-8 whatever the locale: C/C.UTF-8 default to surrogateescape, turning a
+        # bad byte into a silent ``ok``, and PYTHONIOENCODING=latin-1 shifts provenance offsets.
+        sys.stdin.reconfigure(encoding="utf-8", errors="strict")
     parser = _build_top_parser()
     args = parser.parse_args()
     if getattr(args, "file", None) == "-":  # POSIX convention: "-" names stdin
@@ -159,7 +163,10 @@ def main() -> None:
             parser.error(
                 "--data - reads the fields from stdin, so pass the source text with --file PATH."
             )
-        args.data = sys.stdin.read()
+        try:
+            args.data = sys.stdin.read()
+        except UnicodeDecodeError as exc:
+            sys.exit(_utf8_error(exc))
     if args.mcp_config:
         sys.exit(_print_mcp_config())
 
@@ -244,10 +251,19 @@ def _exit_with_verb(
         sys.stdout.flush()
     except BrokenPipeError:
         os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
-    except UnicodeDecodeError as exc:  # raised mid-read by --file or strict-locale stdin: input error
-        print(f"Error: input is not valid UTF-8 ({exc.reason} at byte {exc.start}).", file=sys.stderr)
-        code = 2
+    except UnicodeDecodeError as exc:  # raised mid-read by --file or stdin: input error
+        code = _utf8_error(exc)
     sys.exit(code)
+
+
+def _utf8_error(exc: UnicodeDecodeError) -> int:
+    """Print the one-line undecodable-input error and return exit code 2.
+
+    Shared by the ``--data -`` read in ``main`` and the verb reads in
+    ``_exit_with_verb`` so every stdin/``--file`` decode failure reads the same.
+    """
+    print(f"Error: input is not valid UTF-8 ({exc.reason} at byte {exc.start}).", file=sys.stderr)
+    return 2
 
 
 def _has_subcommand() -> bool:
