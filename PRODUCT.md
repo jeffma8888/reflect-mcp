@@ -147,7 +147,7 @@ tool surface, small deps, MIT, publication-safe.
 | 131 | Retry reason names every rejected field via `errors(include_url=False)` one-liners under the 300-char cap (iter-111 B3; 3 iter-106 pins re-spec) | Med | Low | QUEUED |
 | 132 | MCP `instructions` + `extract` description stop saying error = nothing extracted: error `data` is unverified, pass it to `validate`; payload-tied drift test (iter-112 B1; 3 pins) | High | Low | DONE (iter 112) |
 | 133 | README §5 exit-code line: out-of-range `--field-threshold` is exit 3 (built at pipeline build), executed by a test (iter-112 B2; 0 red) | Low | Low | QUEUED |
-| 134 | A >4300-digit JSON int is `invalid JSON` (exit 2 / error row / paid retry), not a bare ValueError killing `--batch` with exit 1: `except ValueError` ×4 (iter-115 A1; 0 red) | Med | Low | CLI half DONE (iter 132); Generator retry half QUEUED |
+| 134 | A >4300-digit JSON int is `invalid JSON` (exit 2 / error row / paid retry), not a bare ValueError killing `--batch` with exit 1: `except ValueError` ×4 (iter-115 A1; 0 red) | Med | Low | DONE (CLI iter 132; model retry + RecursionError iter 138) |
 | 135 | Undecodable input bytes no longer lose a whole `--batch` or depend on locale: UTF-8 `errors="replace"` on `--file` + stdin (iter-115 A2; policy: replace vs error-row) | Med | Low | QUEUED |
 | 136 | Test suite carries no machine paths: iter-37/41 CLI subprocess tests drop the hard-coded `cwd`/`env`; a guard scans every `src`/`tests` `.py` (iter-116 B3; 0 red, no src diff) | High | Low | DONE (iter 116) |
 | 138 | Delete the fixed-SHA "red at base" history tests (70 tests, 13 files, ~20 s/run) and CI `fetch-depth: 0`; convert preservation checks (iter79) to golden pins first (iter-117 A2) | Med | Med | QUEUED |
@@ -158,7 +158,7 @@ tool surface, small deps, MIT, publication-safe.
 | 143 | README §5/§10 + `cli._line_processor` docstring state the real client-lifetime rule (CLI per-thread vs MCP locked per-role memo) after iter 118; drift test (iter-119 A1; 0 pins) | Med | Low | DONE (iter 124, folded into #160) |
 | 144 | PRODUCT.md status hygiene: #44 NEXT is already closed on HEAD (3/3 caught); ledger iters 15/16/63/79 lack a DONE row (iter-119 A3) | Low | Low | QUEUED |
 | 145 | Invoices with shipping/freight/fee/discount lines verify: arithmetic also accepts subtotal+tax+labelled adjustments (whole-word labels; either reading); derived golden coverage (iter-120 A1; 0 red, eval unchanged) | High | Low | DONE (iter 120) |
-| 146 | CLI exit contract: a crash never exits 1 (= needs_review): >4300-digit int is invalid JSON (#134), unreadable `--file` exits 2 (#112), `_exit_with_verb` backstop exits 3 (iter-120 B1-B3; src +10/−5, 0 red) | Med | Low | input half DONE (iter 132); backstop-3 QUEUED |
+| 146 | CLI exit contract: a crash never exits 1 (= needs_review): >4300-digit int is invalid JSON (#134), unreadable `--file` exits 2 (#112), `_exit_with_verb` backstop exits 3 (iter-120 B1-B3; src +10/−5, 0 red) | Med | Low | input half DONE (iter 132; deep-JSON RecursionError iter 138); backstop-3 QUEUED |
 | 147 | Residual credit-note sign forms: trailing `-`, ` CR`, U+2013/U+2012/fullwidth dashes, `-USD 120.00`; fold in `_sign` `(?<!\w)` NIT (iter-120 A2; 9 forms, 18 wrong outcomes) | Med | Med | QUEUED |
 | 148 | `Amount due: 0.00` stops vouching for a paid invoice's grand total when a `Total` label exists (iter-120 A3; 2/2 silent ok) | Med | Med | QUEUED |
 | 150 | Adjustment reader hardening: line-scoped, skips subtotal/total role lines, last money token after label, so `Discount 15%: -18.00`, `Freight 12 kg`, `Total incl. shipping` stop false-alarming (iter-121 A1; 8/10 layouts, proto 0 red) | High | Low | QUEUED |
@@ -320,3 +320,4 @@ _Spent DONE roadmap rows are archived verbatim in `PRODUCT_ARCHIVE.md`._
 - iter 135 — Generator reads `-$108.00`-style credit amounts on call 1; callers stay strict (#204)
 - iter 136 — Heuristics docstring + README name the date-order and document-count checks; `_check_*` guard (#188)
 - iter 137 — Dash and 2-digit-year numeric dates (`15-03-24`) ground `invoice_date`; role/order checks see them (#192)
+- iter 138 — >4300-digit or over-deep JSON model reply is retried, Critic keeps `data`; CLI exits 2, not 1 (#134)

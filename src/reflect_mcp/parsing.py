@@ -88,13 +88,13 @@ def _first_json_object(text: str, pos: int = 0) -> str | None:
 def parse_json_object(text: str) -> dict[str, Any]:
     """Best-effort parse of a JSON object from raw model output.
 
-    A malformed first balanced object is skipped in favour of the first later
-    top-level balanced object that decodes; an unbalanced segment ends the walk.
+    A malformed first balanced object yields to the first later top-level one that decodes
+    (an unbalanced segment ends the walk); an over-long int or over-deep nesting is a ParseError, so it is retried.
     """
     cleaned = _strip_code_fences(text)
     try:
         obj = json.loads(cleaned)
-    except json.JSONDecodeError:
+    except (ValueError, RecursionError):  # JSONDecodeError, a >4300-digit int, or nesting past the stack
         candidate = _first_json_object(cleaned)
         if candidate is None:
             raise ParseError(f"No JSON object found in model output: {text[:200]!r}")
@@ -102,12 +102,12 @@ def parse_json_object(text: str) -> dict[str, Any]:
         # first "{" after the previous one ends. `cleaned.find(candidate)` would
         # re-find an earlier copy of a repeated stray segment and loop forever.
         end = cleaned.find("{") + len(candidate)
-        first_exc: json.JSONDecodeError | None = None
+        first_exc: ValueError | RecursionError | None = None
         while True:
             try:
                 obj = json.loads(candidate)
                 break
-            except json.JSONDecodeError as exc:
+            except (ValueError, RecursionError) as exc:
                 first_exc = first_exc or exc
             nxt = _first_json_object(cleaned, end)
             if nxt is None:
