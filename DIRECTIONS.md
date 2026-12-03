@@ -1,6 +1,16 @@
 # Foundry directions
 
 foundry directions -- reflect-mcp
+  iter-136
+    lenses: performance-and-throughput
+    - Candidate A1 -- A Critic reply with `"rationale": null` or `"summary": null` is read on call 1 as empty prose, not bought again with a second paid Critic call (roadmap #129, narrowed to the two prose fields)
+    - Candidate A2 -- A Generator amount written as an absent-value placeholder (`""`, `"N/A"`, `"null"`, `"None"`, `"-"`) is read as null on call 1, not bought again with a second paid Generator call
+    - Candidate A3 -- The parse/schema retry stops sleeping a fixed 0.5 s before its second paid call (roadmap #26)
+    - Candidate B1 -- Every list of checks the product says it runs names the iter-131 date-order check and the iter-125 document-count check, and a guard ties `heuristics.py`'s `_check_*` set to the docstring so a third check cannot slip past
+    - Candidate B2 -- README says which amount strings `extract` reads on the first call, which still cost a paid retry, and that `validate` stays strict on the same strings; a test executes every listed form
+    - Candidate B3 -- README §6 shows how to test an integration offline: the real import path `reflect_mcp.scripted.ScriptedLLMClient` and a manual `ReflectivePipeline(Generator(...), Critic(...))` snippet, executed by a test like the iter-54 gate-only snippet
+    winner: B1
+    ship: pending (not yet decided)
   iter-135
     lenses: performance-and-throughput
     - Candidate A1 -- One bool-refusing `_Grade` type replaces the two copy-paste Critic-confidence validators in schema.py
@@ -10,7 +20,7 @@ foundry directions -- reflect-mcp
     - Candidate B2 -- Date grounding scans the document once: `_check_date` finds every date token in one pass and hands it to the role and order checks, so `run_heuristics` is −20% on long documents with byte-identical reports
     - Candidate B3 -- The quality command stops paying `git clone` once per isolation test: the committed-clone tests share one session-scoped clone, about 8 s off the 127 s suite
     winner: B1
-    ship: pending (not yet decided)
+    ship: PUSHED d6af2d1
   iter-134
     lenses: simplification-and-deletion
     - Candidate A1 -- `pipeline.validate(text, result)` accepts the library's own `ExtractionResult`, so re-verifying an in-memory result works like re-verifying a saved one
@@ -980,4 +990,4 @@ foundry directions -- reflect-mcp
     - Candidate B3 -- Eval as a console-script verb: `reflect-mcp eval`
     winner: B1
     ship: PUSHED 78ab8ff
-98 scouted iterations
+99 scouted iterations

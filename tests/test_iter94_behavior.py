@@ -47,6 +47,8 @@ EXPECTED_LABELS = {
     "currency-code shape",
     "omitted total",
     "tax rate",
+    "date order",
+    "document count",
 }
 
 LABEL_TO_PHRASE: dict[str, str] = {
@@ -61,6 +63,8 @@ LABEL_TO_PHRASE: dict[str, str] = {
     "currency-code shape": "currency-code shape",
     "omitted total": "omitted total",
     "tax rate": "tax rate",
+    "date order": "date order",
+    "document count": "document count",
 }
 
 # section name -> (anchor, mode); "substring" anchors may sit mid-line,
@@ -149,7 +153,7 @@ def test_eb4_section7_bullet_names_every_phrase():
 def test_eb5_docstring_parses_to_exactly_the_known_labels():
     labels = parse_labels(heuristics.__doc__)
     assert labels == EXPECTED_LABELS
-    assert len(labels) == 11
+    assert len(labels) == 13
 
 
 def test_eb5_parser_takes_text_up_to_first_colon_only():
@@ -192,7 +196,7 @@ def test_eb7_each_anchor_matches_exactly_one_line():
 def test_eb7_all_pairs_hold():
     sections = locate(readme_text())
     pairs = [(s, p) for s in sections for p in LABEL_TO_PHRASE.values()]
-    assert len(pairs) == 33
+    assert len(pairs) == 39
     assert missing_pairs(readme_text()) == [], (
         f"README check lists miss (section, phrase): {missing_pairs(readme_text())}"
     )
@@ -203,14 +207,15 @@ def test_eb7_matching_is_case_insensitive_and_hyphen_folded():
         "intro **programmatic pass criterion**: Grounding, AMOUNT ROLE grounding, "
         "party role grounding, identifier-role grounding, currency code shape, "
         "Arithmetic Reconciliation, date validity, date-grounding, date role "
-        "grounding, the tax-rate check and the omitted-total check.\n"
+        "grounding, Date-Order, document count, the tax-rate check and the omitted-total check.\n"
         "**Heuristics-only mode** grounding amount-role grounding party-role "
         "grounding identifier-role grounding currency-code shape arithmetic "
-        "reconciliation date validation date grounding date-role grounding omitted total tax rate\n"
+        "reconciliation date validation date grounding date-role grounding omitted total tax rate "
+        "date order document-count\n"
         "- **Deterministic heuristics** grounding amount-role grounding party-role "
         "grounding identifier-role grounding currency-code shape arithmetic "
         "reconciliation ISO-date validation date grounding date-role grounding "
-        "the omitted-total check, Tax-Rate check\n"
+        "the omitted-total check, Tax-Rate check, DATE ORDER, Document Count\n"
     )
     assert missing_pairs(fixture) == []
 

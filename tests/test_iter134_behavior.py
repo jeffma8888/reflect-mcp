@@ -226,7 +226,7 @@ def test_eb8_one_scan_substring_once():
 
 def test_eb8_line_cap():
     n = len(HEURISTICS_PY.read_text(encoding="utf-8").splitlines())
-    assert n <= 643, n
+    assert n <= 649, n
 
 
 # ---------------------------------------------------------------- EB10

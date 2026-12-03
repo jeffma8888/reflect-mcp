@@ -19,9 +19,15 @@ combines both. Concretely we check:
   - date-role grounding: a grounded invoice_date must not appear *only* as a
                  due/payment/ship/delivery date ("Due date: ..."), which an invoice
                  states but which is not the invoice's own date.
+  - date order: once the source proves its numeric dates day-first or
+                 month-first ("25/03/2024"), an invoice_date that reads its ambiguous
+                 numeric dates ("03/04/2024") the other way is penalized.
   - identifier-role grounding: a grounded invoice_number must not appear *only*
                  on PO/order/customer/account lines when another line carries an
                  invoice-number label ("Invoice No: ..."), so a copied PO number fails.
+  - document count: two or more distinct invoice-number labels penalize
+                 invoice_number, since the input may hold more than one document
+                 and a record stitched from both would pass every per-field check.
   - currency-code shape: currency must be an ISO 4217-shaped code (3 uppercase
                  letters), so "$" or "US Dollars" can't pass on presence alone.
   - omitted total: an explicit null total on a source that labels a total is

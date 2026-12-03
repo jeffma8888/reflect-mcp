@@ -142,7 +142,7 @@ tool surface, small deps, MIT, publication-safe.
 | 126 | schema.py: one `_not_bool` BeforeValidator on `Annotated` amount/grade aliases replaces 4 bool-reject hooks; shas unchanged (iter-110 B1; net −17, 0 red) | Low | Low | QUEUED |
 | 127 | heuristics.py: drop unreachable `except ValueError`; init `provenance[field] = []` once per committed field (iter-110 B2; net −6, 0 red) | Low | Low | QUEUED |
 | 128 | A Critic failure keeps the paid extraction: `CriticError.data` + error-envelope `data` (MCP/CLI/batch), re-verify via `validate --data -` with 0 Generator calls (iter-111 B2; proto 0 red) | High | Low | DONE (iter 111) |
-| 129 | Critic reply `null` for `rationale`/`summary`/`field_verdicts` (+ maybe `grounded`) maps to the conservative default instead of a paid retry + lost row (iter-111 B1; proto 0 red) | Med | Low | QUEUED |
+| 129 | Critic reply `null` for `rationale`/`summary`/`field_verdicts` (+ maybe `grounded`) maps to the conservative default instead of a paid retry + lost row (iter-111 B1; proto 0 red; iter-136 A1 narrowed to the two prose fields, 0 red) | Med | Low | QUEUED |
 | 130 | gate.decide composes a flagged `reason` from one ordered tuple of sources; gate.py off its 185-line wall (iter-111 A3; net −6, 0 red) | Low | Low | QUEUED |
 | 131 | Retry reason names every rejected field via `errors(include_url=False)` one-liners under the 300-char cap (iter-111 B3; 3 iter-106 pins re-spec) | Med | Low | QUEUED |
 | 132 | MCP `instructions` + `extract` description stop saying error = nothing extracted: error `data` is unverified, pass it to `validate`; payload-tied drift test (iter-112 B1; 3 pins) | High | Low | DONE (iter 112) |
@@ -193,7 +193,7 @@ tool surface, small deps, MIT, publication-safe.
 | 185 | `--mcp-config` refuses any `?` by the same substring rule as `#`/`;`, closing the iter-128 empty-`?` NIT (iter-129 A3; 2 of 16 edges move) | Low | Low | QUEUED |
 | 186 | Read-only nested-clone tests share one session-scoped committed clone/export; mutators keep private copies (iter-129 B1; ~96→~85 s target, unprototyped) | Med | Med | QUEUED |
 | 187 | Live `--batch` default concurrency min(4, rows) when a model runs; heuristics-only stays 1 (iter-129 B2; moves an operator rate-limit default) | Med | Med | QUEUED |
-| 188 | `heuristics.__doc__` + README §2/§5/§7 name the iter-125 document-count check; guard ties `_check_*` names to docstring labels (iter-130 B1; 4 intended reds) | Med | Low | QUEUED |
+| 188 | `heuristics.__doc__` + README §2/§5/§7 name the document-count (iter 125) and date-order (iter 131) checks; `_check_*` census guard (iter-136 B1; 5 intended reds) | Med | Low | DONE (iter 136) |
 | 189 | MCP `_INSTRUCTIONS` says a 'more than one document' reason means split and re-extract each invoice (iter-130 B3; 587/600 chars, 1 sha re-pin) | Low | Low | QUEUED |
 | 190 | README §6/§7 list the amount forms the Generator coerces on call 1 vs those that still retry (`$-1,234.50` vs `-$1,234.50`); a test executes the README lists (iter-131 A1; 0 src) | Low | Low | QUEUED |
 | 191 | `--batch` notes a row whose (vendor_name, normalised invoice_number) repeats an earlier row: possible double payment (iter-131 B2; vision fit unsettled, cli.py line pins) | Med | Med | QUEUED |
@@ -212,6 +212,9 @@ tool surface, small deps, MIT, publication-safe.
 | 204 | Generator reads sign-first amounts `-$108.00`/`-€1,234.50`/`-USD 108.00` on call 1, no paid retry (iter-135 B1; #161 tail) | Med | Low | DONE (iter 135) |
 | 205 | schema.py: one bool-refusing `_Grade` type replaces 2 Critic validators (iter-135 A1; −8) | Low | Low | QUEUED |
 | 206 | `_check_date` scans the doc once for role+order (iter-135 B2; −20% heuristics CPU) | Low | Low | QUEUED |
+| 207 | Generator amount placeholder `""`/`N/A`/`null`/`-` read as null on call 1; needs a subtotal/tax omission check first (silent ok) (iter-136 A2) | Low | Med | QUEUED |
+| 208 | README §5/§7 list which amount strings `extract` coerces on call 1 vs retries; `validate` stays strict; test executes each form (iter-136 B2; after #207) | Med | Low | QUEUED |
+| 209 | README §6 offline-testing snippet: `reflect_mcp.scripted.ScriptedLLMClient` + manual pipeline, exec'd by a test (iter-136 B3; 0 red) | Low | Low | QUEUED |
 
 ## Done ledger
 
@@ -314,3 +317,4 @@ _Spent DONE roadmap rows are archived verbatim in `PRODUCT_ARCHIVE.md`._
 - iter 133 — Library `pipeline.validate` accepts a dict or stored envelope; a typo key raises like CLI `--data` (#193)
 - iter 134 — One date-token scan feeds invoice_date provenance and the order check; no behavior change (#199)
 - iter 135 — Generator reads `-$108.00`-style credit amounts on call 1; callers stay strict (#204)
+- iter 136 — Heuristics docstring + README name the date-order and document-count checks; `_check_*` guard (#188)

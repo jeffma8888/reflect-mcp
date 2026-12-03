@@ -65,6 +65,8 @@ EXPECTED_LABELS = {
     "currency-code shape",
     "omitted total",
     "tax rate",
+    "date order",
+    "document count",
 }
 
 
