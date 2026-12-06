@@ -1,6 +1,16 @@
 # Foundry directions
 
 foundry directions -- reflect-mcp
+  iter-141
+    lenses: unknown
+    - Candidate A1 -- `--batch` validate rows pass `record["data"]` straight to `pipeline.validate`, deleting the CLI's copy of the caller-key rule
+    - Candidate A2 -- One `_not_bool(what)` BeforeValidator on `Annotated` aliases replaces schema.py's four bool-reject hooks (roadmap #126)
+    - Candidate A3 -- Every committed field gets `provenance = []` once in `run_heuristics`, and `_find_number_span` loses its unreachable `except ValueError` (roadmap #127)
+    - Candidate B1 -- A Generator reply with a JSON-int `invoice_number` (`5567`) that the source shows as a whole token is read on call 1, not bought again with a second paid Generator call plus a 0.5 s sleep
+    - Candidate B2 -- The parse/schema retry stops sleeping a fixed 0.5 s before its second paid call (roadmap #26)
+    - Candidate B3 -- A Critic reply with `"rationale": null` or `"summary": null` is read on call 1 as empty prose, not bought again with a second paid Critic call plus 0.5 s (roadmap #129, narrowed)
+    winner: A3
+    ship: pending (not yet decided)
   iter-139
     lenses: hardening/DX, integration-and-adoption
     - Candidate A1 -- A Critic *provider* error (timeout, 429, 5xx) after the paid Generator call keeps the extraction as `data`, the same as a Critic parse failure already does
@@ -10,7 +20,7 @@ foundry directions -- reflect-mcp
     - Candidate B2 -- `validate --batch` rows that carry `expected` get a per-row trust `grade` (wrong / caught / silent-wrong / false alarms), bringing the eval's grader to a user's own corpus (roadmap #60, narrowed)
     - Candidate B3 -- `reflect-mcp --output-schema` prints the result-row JSON Schema that MCP hosts already get as `outputSchema`, for CLI/CI consumers (roadmap #115)
     winner: A2
-    ship: pending (not yet decided)
+    ship: PUSHED 6b550e5
   iter-138
     lenses: new-capability, hardening/DX
     - Candidate A1 -- Month-name dates in common layouts (`15-Mar-2024`, `15/Mar/2024`, `15.Mar.2024`, `March 15th, 2024`, `15th March 2024`, `Mar. 15, 2024`, `15 Mar. 2024`) ground `invoice_date` instead of a false "not found in source text"
@@ -1020,4 +1030,4 @@ foundry directions -- reflect-mcp
     - Candidate B3 -- Eval as a console-script verb: `reflect-mcp eval`
     winner: B1
     ship: PUSHED 78ab8ff
-102 scouted iterations
+103 scouted iterations

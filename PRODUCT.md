@@ -140,7 +140,7 @@ tool surface, small deps, MIT, publication-safe.
 | 124 | MCP `validate` description names the 7 `data` fields + unknown-key/bool-amount rejection; AST drift test (iter-107 A3; 1 sha pin) | Med | Low | QUEUED |
 | 125 | `validate --data -` reads the fields/stored envelope from stdin so `extract \| validate --file DOC --data -` pipes; `--batch` never reads it; help byte-stable (iter-110 A1; 0 red) | Med | Low | DONE (iter 110) |
 | 126 | schema.py: one `_not_bool` BeforeValidator on `Annotated` amount/grade aliases replaces 4 bool-reject hooks; shas unchanged (iter-110 B1; net −17, 0 red) | Low | Low | QUEUED |
-| 127 | heuristics.py: drop unreachable `except ValueError`; init `provenance[field] = []` once per committed field (iter-110 B2; net −6, 0 red) | Low | Low | QUEUED |
+| 127 | heuristics.py: drop unreachable `except ValueError`; init `provenance[field] = []` once per committed field (iter-110 B2; net −6, 0 red) | Low | Low | DONE (iter 141) |
 | 128 | A Critic failure keeps the paid extraction: `CriticError.data` + error-envelope `data` (MCP/CLI/batch), re-verify via `validate --data -` with 0 Generator calls (iter-111 B2; proto 0 red) | High | Low | DONE (iter 111) |
 | 129 | Critic reply `null` for `rationale`/`summary`/`field_verdicts` (+ maybe `grounded`) maps to the conservative default instead of a paid retry + lost row (iter-111 B1; proto 0 red; iter-136 A1 narrowed to the two prose fields, 0 red) | Med | Low | QUEUED |
 | 130 | gate.decide composes a flagged `reason` from one ordered tuple of sources; gate.py off its 185-line wall (iter-111 A3; net −6, 0 red) | Low | Low | QUEUED |
@@ -324,3 +324,4 @@ _Spent DONE roadmap rows are archived verbatim in `PRODUCT_ARCHIVE.md`._
 - iter 137 — Dash and 2-digit-year numeric dates (`15-03-24`) ground `invoice_date`; role/order checks see them (#192)
 - iter 138 — >4300-digit or over-deep JSON model reply is retried, Critic keeps `data`; CLI exits 2, not 1 (#134)
 - iter 139 — Non-UTF-8 stdin (source, `--batch`, `--data -`) exits 2 under any locale, not `ok` (#194, #135)
+- iter 141 — One `provenance = []` init per committed field; dead `except` gone; reports byte-identical (#127)

@@ -305,12 +305,9 @@ def _find_number_span(value: float, text: str) -> ProvenanceSpan | None:
     for m in re.finditer(r"\d[\d,]*\.?\d*", text):
         if any(c.start() <= m.start() < c.end() for c in comma):
             continue  # a piece of "1.234,03" is not the number 1.234
-        try:
-            signed = _sign(text, m.start(), m.end()) * float(m.group().replace(",", ""))
-            if abs(signed - value) < 0.005:
-                return ProvenanceSpan(start=m.start(), end=m.end())
-        except ValueError:
-            continue
+        signed = _sign(text, m.start(), m.end()) * float(m.group().replace(",", ""))
+        if abs(signed - value) < 0.005:
+            return ProvenanceSpan(start=m.start(), end=m.end())
     return None
 
 
@@ -570,13 +567,12 @@ def _check_date_order(iso_value: date, value: str, text: str, report: HeuristicR
 
 
 def _check_date(value: str, text: str, report: HeuristicReport) -> None:
-    """Validate ISO format, then ground the date in the source.
+    """Validate ISO format, then ground the date (the caller pre-sets its [] provenance).
 
     A non-ISO value is already penalized harder (0.2) than an ungrounded one
     (0.3), so grounding is only attempted on a parseable date — stacking a
     second reason on an unparseable value would add noise, not signal.
     """
-    report.provenance["invoice_date"] = []
     try:
         parsed = date.fromisoformat(value)
     except ValueError:
@@ -606,11 +602,11 @@ def run_heuristics(text: str, data: InvoiceData) -> HeuristicReport:
                     shown = ", ".join(f"{v:.2f}" for v in labelled)
                     report.penalize(field, 0.3, f"source labels total as {shown}, extraction left it null")
             continue
+        report.provenance[field] = []  # once per committed field, so no check can forget it
 
         if field == "currency" and not _CURRENCY_CODE_RE.fullmatch(str(value)):
             # A malformed code is worse than an ungrounded one, so it gets one
             # reason and no grounding: "$" being in the source proves nothing.
-            report.provenance[field] = []
             report.penalize(field, 0.2, f"currency {value!r} is not an ISO 4217 code (3 uppercase letters)")
             continue
 
@@ -625,7 +621,6 @@ def run_heuristics(text: str, data: InvoiceData) -> HeuristicReport:
                 elif field == "invoice_number":
                     _check_identifier_role(str(value), text, report)
             else:
-                report.provenance[field] = []
                 norm_text = _normalize(text) if norm_text is None else norm_text
                 if _normalize(str(value)) not in norm_text:
                     report.penalize(field, 0.25, f"value {value!r} not found in source text")
@@ -638,7 +633,6 @@ def run_heuristics(text: str, data: InvoiceData) -> HeuristicReport:
                 # keeps its single, clearer "not found" reason.
                 _check_amount_role(field, float(value), text, report)
             else:
-                report.provenance[field] = []
                 report.penalize(field, 0.35, f"amount {value} not found in source text")
 
         if field == "invoice_date":
