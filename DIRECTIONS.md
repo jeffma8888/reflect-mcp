@@ -1,6 +1,16 @@
 # Foundry directions
 
 foundry directions -- reflect-mcp
+  iter-145
+    lenses: unknown
+    - Candidate A1 -- fd 0 open but unreadable (`0>FILE`, write-only) exits 2 with one `Error:` line in extract, validate, `--batch` and `--data -`, not an EBADF traceback and rc 1 (= needs_review) (roadmap #219)
+    - Candidate A2 -- a closed or unwritable stdout (`1>&-`, `1</dev/null` = EBADF, ENOSPC) gets one `Error:` line on stderr and a code that cannot be read as a verdict; `1>&-` is refused before any paid call (roadmap #220)
+    - Candidate A3 -- a Critic *provider* error (429, timeout, 5xx) after the paid Generator call keeps the extraction as envelope `data`, as a Critic parse failure already does (roadmap #211, re-pitch with a measured probe)
+    - Candidate B1 -- an `extract --batch` line whose `text` is empty or whitespace gets the `input is empty` error row (exit 3) that the single verb and MCP already give, not two paid calls and a silent `ok`
+    - Candidate B2 -- a `--batch` error row names the input line it came from (`"line": N`, 1-based physical line), so an id-less failure can be found and joined
+    - Candidate B3 -- `reflect-mcp --output-schema` prints the result-row JSON Schema MCP hosts already get as `outputSchema`, so CLI/CI consumers can validate the rows they script against (roadmap #115, third pitch)
+    winner: B1
+    ship: pending (not yet decided)
   iter-144
     lenses: new-capability, hardening/DX
     - Candidate A1 -- OPERATOR pin: a closed stdin (fd 0) exits 2 with one `Error:` line in extract, validate, `--batch` and `--data -`, not a traceback and exit 1
@@ -10,7 +20,7 @@ foundry directions -- reflect-mcp
     - Candidate B1 -- An unwritable stdout (closed fd 1, EBADF, ENOSPC) gets one `Error:` line on stderr and a code that cannot be mistaken for a verdict, never a traceback, rc 1 or rc 120
     - Candidate B2 -- One shared golden/eval pin module, so the next golden row costs one re-pin site instead of ~13 sha literals
     winner: A1
-    ship: pending (not yet decided)
+    ship: PUSHED 60bec93
   iter-143
     lenses: narrative-and-docs, new-capability
     - Candidate A1 -- MCP tool descriptions say that an error from a run that started carries `trace_id`, with a guard that checks the live error envelope's keys against the description
@@ -1060,4 +1070,4 @@ foundry directions -- reflect-mcp
     - Candidate B3 -- Eval as a console-script verb: `reflect-mcp eval`
     winner: B1
     ship: PUSHED 78ab8ff
-106 scouted iterations
+107 scouted iterations

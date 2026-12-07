@@ -1,6 +1,6 @@
 # reflect-mcp roadmap archive
 
-Spent DONE rows moved verbatim out of the `PRODUCT.md` roadmap table (iter 135 paydown) to keep the index small.
+Spent DONE rows moved verbatim out of the `PRODUCT.md` roadmap table (iter 135 and iter 145 paydowns) to keep the index small.
 
 | # | Feature | Value | Effort | Status |
 |---|---|---|---|---|
@@ -16,3 +16,18 @@ Spent DONE rows moved verbatim out of the `PRODUCT.md` roadmap table (iter 135 p
 | 165 | Two-invoice input escalates: ≥2 distinct line-initial invoice-number labels flag `invoice_number` ("more than one document"), so a stitched record is never silent `ok`; derived golden pairs (iter-125 B2; 0 golden FA, eval unchanged) | High | Low | DONE (iter 125) |
 | 175 | `--mcp-config` copies the active provider's endpoint vars (`ANTHROPIC_BASE_URL`/`OPENAI_BASE_URL`; bedrock `AWS_REGION`/`AWS_PROFILE`) into the block; a base URL with userinfo/query exits 2 (iter-127 B1; HEAD drops `AWS_REGION` → us-east-1) | High | Low | DONE (iter 127) |
 | 180 | OPERATOR pin: `--mcp-config` refuses a base URL containing `#` (fragment) or `;` (params) with exit 2, value never printed; README says other base URLs print as-is (iter-128 A1; HEAD leaked `#sk-…`/`;key=sk-…` at rc 0) | High | Low | DONE (iter 128) |
+| 24 | `validate` rejects unknown / empty `data` keys instead of verifying nothing and returning `ok` (iter-74 A2: `{"totl":999}` → `ok`, all-null; MCP `data` schema names no fields) | High | Low | DONE (iter 68: own envelope unwrapped; iter 79: unknown keys rejected, naming them; `{}` still QUEUED) |
+| 63 | `--batch` flushes each row so a piped consumer sees it immediately (stdout is block-buffered on pipes; iter 87 reverted at PRESHIP by iter-86's open-ended diff pin, re-landed with the fixed-range defuse) | Med | Low | DONE (iter 88) |
+| 73 | One parse-and-retry loop: Generator + Critic share `parsing.complete_parsed` and one `_RETRY_DELAY_SECONDS`; retries/logs/errors identical, eval byte-identical (iter-86 B1; makes #26/#30 one-place) | Med | Low | DONE (iter 86) |
+| 74 | MCP hosts see tool `title` + `annotations` (readOnly, non-destructive, idempotent, openWorld) and a server `instructions` naming the `needs_review`/`flagged_fields` contract (iter-86 A1, iter-91 B1) | High | Low | DONE (iter 91) |
+| 80 | One provider-SDK import guard: `_require(module, provider, extra)` replaces 3 copied try-import blocks; `build_client` dispatches via a `_CLIENTS` dict keyed like `_DEFAULTS` (iter-92 B3; 0 red, providers.py 140→131) | Med | Low | DONE (iter 92) |
+| 85 | Heuristics stop re-scanning: first-match date span, date-role pass skips lines without the target year, lazy whitespace fold (iter-93 B1 narrowed; byte-identical, same-year doc −8%, other-year −42%) | Med | Low | DONE (iter 93) |
+| 105 | Tax-rate reconciliation: one stated `Tax/VAT/GST N%` must explain the extracted tax (subtotal, total−tax or tax-inclusive base), else tax ×0.3; golden-derived coverage, eval byte-identical (iter-101 B3) | High | Low | DONE (iter 101) |
+| 116 | Critic reply boundary: a JSON boolean `confidence`/`overall_confidence` is rejected (was 1.0 → silent `ok`), retried with feedback; numbers/numeric strings unchanged; golden-derived coverage (iter-109 A1; proto 0 red) | High | Low | DONE (iter 109) |
+| 120 | Brace-preamble reply recovery: a stray `{field: value}` before valid JSON parses on call 1 via a top-level segment walk (no nested fragment on truncation); saves 2 paid calls + row (iter-105 B1) | High | Low | DONE (iter 105) |
+| 122 | README §6 library error contract: `max_retries` default, GeneratorError/CriticError after N+1 calls, provider errors propagate unwrapped + unretried; executed by a test (iter-107 A1; proto 0 red) | High | Low | DONE (iter 107) |
+| 142 | Credit notes verify: an amount's sign must match the source (`-120.00`, `−`, `(120.00)`, `-$`), so a dropped minus is flagged and a correct negative passes; derived golden coverage (iter-119 B1; 0 red, eval unchanged) | High | Low | DONE (iter 119) |
+| 143 | README §5/§10 + `cli._line_processor` docstring state the real client-lifetime rule (CLI per-thread vs MCP locked per-role memo) after iter 118; drift test (iter-119 A1; 0 pins) | Med | Low | DONE (iter 124, folded into #160) |
+| 145 | Invoices with shipping/freight/fee/discount lines verify: arithmetic also accepts subtotal+tax+labelled adjustments (whole-word labels; either reading); derived golden coverage (iter-120 A1; 0 red, eval unchanged) | High | Low | DONE (iter 120) |
+| 146 | CLI exit contract: a crash never exits 1 (= needs_review): >4300-digit int is invalid JSON (#134), unreadable `--file` exits 2 (#112), `_exit_with_verb` backstop exits 3 (iter-120 B1-B3; src +10/−5, 0 red) | Med | Low | input half DONE (iter 132; deep-JSON RecursionError iter 138); backstop-3 QUEUED |
+| 171 | French/German amount labels (`Total HT`/`Sous-total`/`TVA`/`Total TTC`, `Nettobetrag`/`MwSt`/`USt`/`Gesamtbetrag`) feed amount-role, tax-rate + omitted-total checks; `Total HT` never vouches for the total (iter-126 A1) | High | Low | DONE (iter 126) |

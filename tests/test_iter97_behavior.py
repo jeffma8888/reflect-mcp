@@ -49,7 +49,7 @@ ECHO_ORDER = [
 ]
 # Measured on the pre-iter-97 product (same digest the iter-96 ship pinned).
 HEAD_FROZEN_EVAL_SHA256 = "9df9499d6aa3a9b96961beee122f3408e0c6477f485258e54d609030ac18a7f7"
-HEAD_CLI_LINES = 279  # iter 124: 306 -> 279, one shared batch pipeline
+HEAD_CLI_LINES = 281  # iter 124: 306 -> 279, one shared batch pipeline; iter 145: 279 -> 281, batch empty/non-string text pre-check
 HEAD_VERSION_STDOUT = "reflect-mcp 0.1.0\n"
 HEAD_BASE_DEPS = ["pydantic>=2.6"]
 HEAD_OPTIONAL_DEPS = {

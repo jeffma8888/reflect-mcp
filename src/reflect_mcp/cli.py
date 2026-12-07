@@ -87,13 +87,15 @@ def _process_one_line(
         return _error_json('missing "text" key', echo), 3
     if validate and "data" not in record:
         return _error_json('missing "data" key', echo), 3
+    if not isinstance(text := record["text"], str) or not text.strip():  # refused before any paid call, like the single verb
+        return _error_json("input is empty" if isinstance(text, str) else '"text" must be a string', echo), 3
 
     try:  # ``data`` is schema-checked in here, so a bad record is that line's envelope
         if validate:
             from reflect_mcp.schema import InvoiceData  # noqa: PLC0415
-            result = pipeline.validate(record["text"], InvoiceData.model_validate(record["data"], context={"caller": True}))
+            result = pipeline.validate(text, InvoiceData.model_validate(record["data"], context={"caller": True}))
         else:
-            result = pipeline.extract(record["text"])
+            result = pipeline.extract(text)
     except Exception as exc:  # noqa: BLE001 - a Critic failure keeps its unverified ``data``
         from reflect_mcp.pipeline import salvage  # noqa: PLC0415
         return _error_json(str(exc), {**echo, **salvage(exc)}), 3
