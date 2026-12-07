@@ -15,18 +15,19 @@ def test_offline_eval_produces_expected_metrics():
     m = run_eval.evaluate(live=False)
     # Deliberately LIVE: follows the committed dataset (frozen-subset pins live
     # in tests/_golden.py), so it moves whenever a golden row is added.
-    assert m.examples == 13  # iter 77: inv-010 added; iter 83: inv-011; iter 84: inv-012 (clean); iter 89: inv-013
-    assert m.total_fields == 91  # 13 examples x 7 fields
+    assert m.examples == 14  # iter 77: inv-010 added; iter 83: inv-011; iter 84: inv-012 (clean); iter 89: inv-013; iter 143: inv-014
+    assert m.total_fields == 98  # 14 examples x 7 fields
     # inv-004 injects a wrong total, inv-006 an ungrounded date, inv-007 the
     # bill-to customer as vendor, inv-008 a stray item line as total, inv-009 the
     # due date as the invoice date, inv-010 the PO number as the invoice number,
-    # inv-011 a written-out currency name, inv-013 a null labelled total -> eight misses.
-    assert m.correct_fields == 83  # iter 89: inv-013
+    # inv-011 a written-out currency name, inv-013 a null labelled total, inv-014 a null
+    # labelled invoice date -> nine misses.
+    assert m.correct_fields == 89  # iter 89: inv-013; iter 143: inv-014
     assert 0.90 <= m.field_accuracy < 1.0
-    assert m.exact_matches == 5  # 5/13 exact
+    assert m.exact_matches == 5  # 5/14 exact
     # Every injected-error example must be routed to human review.
-    assert m.reviewed == 8  # iter 89: inv-013
-    assert (m.caught, m.silent_wrong, m.false_alarms) == (8, 0, 0)
+    assert m.reviewed == 9  # iter 89: inv-013; iter 143: inv-014
+    assert (m.caught, m.silent_wrong, m.false_alarms) == (9, 0, 0)
     assert ("inv-004", "total", 583.2, 683.2) in m.failures
     assert ("inv-006", "invoice_date", "2026-03-14", "2026-04-14") in m.failures
     assert ("inv-007", "vendor_name", "NORTHWIND TRADERS", "Contoso Ltd") in m.failures

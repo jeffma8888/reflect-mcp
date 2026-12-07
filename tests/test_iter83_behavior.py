@@ -66,15 +66,15 @@ INV11_EXPECTED = {
 # iter 84: live counts re-pinned for the clean 12th golden row (inv-012).
 # iter 89: 13th (inv-013, a caught null total).
 EVAL_LINES = [
-    "examples          : 13",
-    "field accuracy    : 91.2%  (83/91)",
-    "exact-match acc   : 38.5%  (5/13)",
-    "needs-review rate : 61.5%  (8/13)",
-    "catch rate        : 100.0%  (8/8)",
+    "examples          : 14",
+    "field accuracy    : 90.8%  (89/98)",
+    "exact-match acc   : 35.7%  (5/14)",
+    "needs-review rate : 64.3%  (9/14)",
+    "catch rate        : 100.0%  (9/9)",
     "silent-wrong      : 0",
     "false alarms      : 0",
     "  [inv-011] currency: expected 'USD' but got 'US Dollars'  (flagged)",
-    "PASS: field accuracy 91.2% >= required 90.0%",
+    "PASS: field accuracy 90.8% >= required 90.0%",
 ]
 
 
@@ -306,7 +306,7 @@ def test_eb5_cli_usd_ok(tmp_path):
 # ---------------------------------------------------------------- EB6
 def test_eb6_inv011_golden_row_is_11th_line():
     rows = _rows()
-    assert len(rows) == 13  # iter 84: inv-012 appended after inv-011; iter 89: inv-013
+    assert len(rows) == 14  # iter 84: inv-012 appended after inv-011; iter 89: inv-013; iter 143: inv-014
     row = rows[10]
     assert row["id"] == "inv-011"
     assert row["text"] == INV11_TEXT
@@ -370,7 +370,7 @@ def test_eb7_make_eval_exit_zero():
         pytest.skip("make unavailable")
     r = subprocess.run(["make", "eval"], cwd=REPO, capture_output=True, text=True, timeout=180)
     assert r.returncode == 0, r.stdout + r.stderr
-    assert "PASS: field accuracy 91.2% >= required 90.0%" in r.stdout  # iter 84: inv-012; iter 89: inv-013
+    assert "PASS: field accuracy 90.8% >= required 90.0%" in r.stdout  # iter 84: inv-012; iter 89: inv-013
 
 
 # ---------------------------------------------------------------- EB8
@@ -415,7 +415,8 @@ def test_eb9_existing_rows_reports_identical_to_base():
     replay = json.loads(REPLAY.read_text())
     # iter 84: inv-012 postdates base, whose month reader crashes on its "APRİL".
     # iter 89: inv-013's null total is caught by the newer omitted-total check, so it is excluded too.
-    rows = [r for r in _rows() if r["id"] not in ("inv-011", "inv-012", "inv-013")]
+    # iter 143: inv-014's null invoice date is caught by the omitted invoice date check, so it is excluded too.
+    rows = [r for r in _rows() if r["id"] not in ("inv-011", "inv-012", "inv-013", "inv-014")]
     assert [r["id"] for r in rows] == [f"inv-{i:03d}" for i in range(1, 11)]
     for row in rows:
         for data in (row["expected"], json.loads(replay[row["id"]]["generator_raw"])):

@@ -659,10 +659,10 @@ def test_eb10_make_eval_unchanged():
     assert r.returncode == 0, r.stdout[-2000:]
     lines = r.stdout.splitlines()
     for line in (
-        "field accuracy    : 91.2%  (83/91)",
+        "field accuracy    : 90.8%  (89/98)",
         "silent-wrong      : 0",
-        "catch rate        : 100.0%  (8/8)",
-        "PASS: field accuracy 91.2% >= required 90.0%",
+        "catch rate        : 100.0%  (9/9)",
+        "PASS: field accuracy 90.8% >= required 90.0%",
         "PASS: silent-wrong fields 0 <= allowed 0",
     ):
         assert line in lines, line

@@ -31,7 +31,7 @@ GOLDEN = REPO / "eval" / "golden" / "dataset.jsonl"
 
 # sha1 of `eval/run_eval.py` stdout measured on HEAD (== `make -s eval` stdout),
 # a fixed literal (ship-safe, H1). Same literal iter-129 pins.
-HEAD_EVAL_STDOUT_SHA1 = "6f99f2128404289d43efd086d9fbbfdc24b5c103"
+HEAD_EVAL_STDOUT_SHA1 = "ef169dc67563fa5132c0c69533dd55825b275235"
 
 S1 = "Shop\nInvoice date: 03/04/2024\nDue date: 03/18/2024\n"  # month-first
 S2 = "Shop\nInvoice date: 03/04/2024\nDue date: 18/04/2024\n"  # day-first
@@ -289,7 +289,7 @@ def test_eb8_golden_variant_swapped_flagged(us, order):
 # ---------------------------------------------------------------------------
 
 def test_eb9_golden_rows_all_clean():
-    assert len(ROWS) == 13
+    assert len(ROWS) == 14  # iter 143: inv-014
     for rid, row in ROWS.items():
         rep = run_heuristics(row["text"], InvoiceData(**row["expected"]))
         assert rep.factors == {}, rid
@@ -303,5 +303,5 @@ def test_eb9_eval_exits_zero_with_head_identical_stdout():
         env=_hermetic_env(),
     )
     assert proc.returncode == 0, proc.stdout[-2000:] + proc.stderr[-2000:]
-    assert "91.2%" in proc.stdout
+    assert "90.8%" in proc.stdout
     assert hashlib.sha1(proc.stdout.encode()).hexdigest() == HEAD_EVAL_STDOUT_SHA1

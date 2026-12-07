@@ -33,6 +33,8 @@ combines both. Concretely we check:
                  letters), so "$" or "US Dollars" can't pass on presence alone.
   - omitted total: an explicit null total on a source that labels a total is
                  penalized, so a dropped total can't pass as an abstention.
+  - omitted invoice date: an explicit null invoice_date on a source that labels
+                 an invoice date ("Date: ...", "Issued ...") is penalized the same way.
   - tax rate:    when the source states exactly one tax rate ("VAT 20%"), it must
                  explain the extracted tax on subtotal, total - tax, or a tax-inclusive
                  total, so a rate read as the tax amount can't pass on presence alone.
@@ -172,6 +174,13 @@ _COUNTERPARTY_LINE_RE = re.compile(
 # Whole words only, so "Shipment ref 2026-07-31" stays unlabelled.
 _OTHER_DATE_LABEL_RE = re.compile(
     r"(?<![a-z])(?:due|pay(?:ment)?\s+by|ship(?:ped|ping)?|deliver(?:y|ed))(?![a-z])",
+    re.IGNORECASE,
+)
+# Invoice-date labels: label text ending in an invoice-date phrase, or a bare
+# "date" that no word qualifies, so "Date:" counts but "Order date"/"Due Date" don't.
+_INVOICE_DATE_LABEL_RE = re.compile(
+    r"(?:(?<![a-z])(?:invoice\s+date|date\s+of\s+(?:invoice|issue)|issue\s+date|date\s+issued"
+    r"|issued(?:\s+on)?|dated|billing\s+date)|(?<![a-z])(?<![a-z]\s)date)[\s:.#-]*$",
     re.IGNORECASE,
 )
 
@@ -510,6 +519,26 @@ def _date_role_labels(target: tuple[int, int, int], text: str) -> list[bool]:
     return labelled
 
 
+def _labelled_invoice_date(text: str) -> str | None:
+    """The first date token whose label names it the invoice date, as the source writes it.
+
+    Labels split exactly as in `_date_role_labels`, so in "Invoice date: X  Due date: Y"
+    only X is labelled; a due/ship/delivery label never counts, even after "date".
+    """
+    for line in text.split("\n"):
+        tokens = sorted(
+            (m for pattern in _DATE_PATTERNS for m in pattern.finditer(line)),
+            key=lambda m: (m.start(), -m.end()),  # longest token wins a shared start
+        )
+        label_start = 0
+        for token in tokens:
+            label = line[label_start : token.start()]
+            if _INVOICE_DATE_LABEL_RE.search(label) and not _OTHER_DATE_LABEL_RE.search(label):
+                return token.group(0)
+            label_start = token.end()
+    return None
+
+
 def _check_date_role(iso_value: date, value: str, text: str, report: HeuristicReport) -> None:
     """Penalize an invoice_date that the source writes only as a due/ship/delivery date.
 
@@ -601,6 +630,11 @@ def run_heuristics(text: str, data: InvoiceData) -> HeuristicReport:
                 if labelled := _labelled_amounts(text, field):
                     shown = ", ".join(f"{v:.2f}" for v in labelled)
                     report.penalize(field, 0.3, f"source labels total as {shown}, extraction left it null")
+            elif field == "invoice_date" and field in data.model_fields_set:
+                if shown_date := _labelled_invoice_date(text):
+                    report.penalize(
+                        field, 0.3, f"source labels the invoice date as {shown_date!r}, extraction left it null"
+                    )
             continue
         report.provenance[field] = []  # once per committed field, so no check can forget it
 

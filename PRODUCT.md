@@ -220,6 +220,9 @@ tool surface, small deps, MIT, publication-safe.
 | 212 | Malformed Bedrock response body raises one clear provider error, not `AttributeError`/`TypeError` (iter-139 A3) | Low | Low | QUEUED |
 | 213 | Generator reply wrapped in one non-field key (`{"invoice": {...}}`) is read as its inner object, not an all-null `ok` after 2 paid calls (iter-142 A2; 13/13 golden) | High | Low | DONE (iter 142) |
 | 214 | Critic `field_verdicts` keyed by field name read on call 1; non-empty, keys from field list only (iter-142 A1; −1 paid call) | Med | Low | QUEUED |
+| 215 | Explicit null `invoice_date` beside an invoice-date label (`Invoice date:`/`Date:`/`Dated`/`Issued`) is flagged as an omission, like `total` (iter-143 B2; 6/6 silent `ok` on HEAD) | High | Low | DONE (iter 143) |
+| 216 | Month-name dates with separator/ordinal/abbrev dot (`15-Mar-2024`, `March 15th, 2024`) ground `invoice_date`; keep `(?<!\w[/.-])` guard (iter-143 B1) | Med | Low | QUEUED |
+| 217 | MCP tool descriptions + `ToolResult` docstring say a started run's error carries `trace_id`; live-envelope key guard (iter-143 A1; 6 byte re-pins) | Low | Low | QUEUED |
 
 ## Done ledger
 
@@ -328,3 +331,4 @@ _Spent DONE roadmap rows are archived verbatim in `PRODUCT_ARCHIVE.md`._
 - iter 139 — Non-UTF-8 stdin (source, `--batch`, `--data -`) exits 2 under any locale, not `ok` (#194, #135)
 - iter 141 — One `provenance = []` init per committed field; dead `except` gone; reports byte-identical (#127)
 - iter 142 — Generator reply wrapped in one key (`{"invoice": {...}}`) is read, not an all-null `ok` (#213)
+- iter 143 — Explicit null `invoice_date` beside an invoice-date label is flagged, not silent `ok` (#215)

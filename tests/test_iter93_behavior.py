@@ -49,7 +49,9 @@ GOLDEN_IDS = tuple(f"inv-{i:03d}" for i in range(1, 14))
 BASE_CORPUS_ROWS = 1496
 # Re-pinned iter 95 (#71): a written currency name ("US Dollars") now grounds its code,
 # which moves only inv-011's correct-answer report (and so this corpus digest).
-BASE_CORPUS_SHA = "7fe61d125da0a5f23d52a5b9998d6060bd6d3de1430981ee74a14c4e43d7afeb"
+# Re-pinned iter 143 (#215): the corpus's `invoice_date=None` mutations now carry the
+# omitted invoice date reason on sources that label an invoice date.
+BASE_CORPUS_SHA = "3888dfd155f33791b297eeeec6b807660d3a73320532e7ec1b0077a566cdc6da"
 BASE_GOLDEN_DIGESTS: dict[str, dict[str, str]] = {
     "inv-001": {
         "expected": "9d219a5bb700e73c62909e3f4d85de6147fd21b91f49502a7de16702520bf33a",

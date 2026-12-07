@@ -135,8 +135,14 @@ def test_eb2_pretty_stored_ok_envelope_on_stdin(doc_path):
     assert text.count("\n") > 3  # several lines
     piped = _validate(doc_path, "-", text)
     inline = _validate(doc_path, text)
-    assert piped.returncode == inline.returncode == 0, _err(piped)
+    # iter 143: the stored envelope carries an explicit "invoice_date": null beside
+    # TEXT's "Date 2024-01-05" label, so re-validating it flags the omission (rc 1);
+    # stdin and inline still read the same envelope into the same result.
+    assert envelope["data"]["invoice_date"] is None
+    assert piped.returncode == inline.returncode == 1, _err(piped)
     assert _doc(piped) == _doc(inline)
+    assert _doc(piped)["status"] == "needs_review"
+    assert [f["field"] for f in _doc(piped)["flagged_fields"]] == ["invoice_date"]
     assert _doc(piped)["data"]["total"] == 108.5
 
 

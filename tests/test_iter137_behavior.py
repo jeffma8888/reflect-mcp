@@ -32,9 +32,9 @@ README = REPO / "README.md"
 
 # sha256 of the ordered golden run_heuristics dump (factors, reasons, provenance
 # spans; see _golden_dump), measured on a HEAD export -- fixed literal (H1).
-HEAD_GOLDEN_DUMP_SHA256 = "ba6427e758b62b34306e5d53fb89e377b7ed8b0fcbc50e2d4811e54465a4566d"
+HEAD_GOLDEN_DUMP_SHA256 = "8bb3eb54f2a38f8d0c2ce092b7fb36f83c424b615a9a4a9929051899f591d8e6"
 # sha1 of `eval/run_eval.py` stdout (stderr excluded) on a HEAD export.
-HEAD_EVAL_STDOUT_SHA1 = "6f99f2128404289d43efd086d9fbbfdc24b5c103"
+HEAD_EVAL_STDOUT_SHA1 = "ef169dc67563fa5132c0c69533dd55825b275235"
 
 TAIL = "\nTotal: 5.00"
 NOT_FOUND = "date '{v}' not found in source text"
@@ -216,7 +216,7 @@ def _golden_variants():
 
 def test_eb8_golden_derived_two_digit_variants_ground_clean():
     cases = _golden_variants()
-    assert len(cases) == 39
+    assert len(cases) == 42  # iter 143: inv-014 adds 3 variants
     flagged = []
     for rid, sep, text, exp, new in cases:
         assert new in text
@@ -247,7 +247,7 @@ def test_eb8_golden_derived_wrong_day_is_still_flagged():
 
 def test_eb9_golden_dump_identical_to_head():
     dump = _golden_dump()
-    assert len(dump) == 13
+    assert len(dump) == 14  # iter 143: inv-014
     blob = json.dumps(dump, sort_keys=True)
     assert hashlib.sha256(blob.encode()).hexdigest() == HEAD_GOLDEN_DUMP_SHA256
 

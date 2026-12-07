@@ -46,19 +46,20 @@ DOOMED = dict(
     total=1098.0,
     currency="EUR",
 )
-DOOMED_FLAGGED = ["vendor_name", "invoice_number", "subtotal", "tax", "total", "currency"]
+# iter 143: the explicit null invoice_date beside a labelled date is now flagged as an omission.
+DOOMED_FLAGGED = ["vendor_name", "invoice_number", "invoice_date", "subtotal", "tax", "total", "currency"]
 
 # sha256 of json.dumps(result.model_dump(mode="json") minus trace_id, sort_keys=True),
 # captured on the HEAD export (8becc38). Identical for validate and extract.
 HEAD_RESULT_SHA256 = {
     1: "0261b9cd6dff6f4c84c9842a778e576c37b957befb519efac6ae544c7885d58e",
-    2: "7248363000d559cb4d2383617134f739bc4b3478025269e8b6a11915f1ef3a1b",
-    3: "7248363000d559cb4d2383617134f739bc4b3478025269e8b6a11915f1ef3a1b",
+    2: "097f02c02ed4da591768d3c3eb9411763fef117a7f4789f1122e27f17479a916",  # re-pinned iter 143
+    3: "097f02c02ed4da591768d3c3eb9411763fef117a7f4789f1122e27f17479a916",  # re-pinned iter 143
     4: "31fae402a52550826892ceb282aad7c7fc687cece47f67add1c6fec50b4cf650",
 }
 # sha1 of `eval/run_eval.py` stdout on the HEAD export (== `make eval` stdout
 # minus make's echoed command line).
-HEAD_EVAL_STDOUT_SHA1 = "6f99f2128404289d43efd086d9fbbfdc24b5c103"
+HEAD_EVAL_STDOUT_SHA1 = "ef169dc67563fa5132c0c69533dd55825b275235"
 
 # case -> (record, critic present?)
 CASES = {

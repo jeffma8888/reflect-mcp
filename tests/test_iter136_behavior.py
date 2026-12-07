@@ -42,6 +42,7 @@ EXISTING_LABELS = {
     "tax rate",
 }
 NEW_LABELS = {"date order", "document count"}
+LATER_LABELS = {"omitted invoice date"}  # iter 143
 
 # Existing README phrases (iter-94 map) plus the two new ones.
 LABEL_TO_PHRASE: dict[str, str] = {
@@ -58,6 +59,7 @@ LABEL_TO_PHRASE: dict[str, str] = {
     "tax rate": "tax rate",
     "date order": "date order",
     "document count": "document count",
+    "omitted invoice date": "omitted invoice date",  # iter 143
 }
 
 CHECK_TO_LABEL: dict[str, str] = {
@@ -130,8 +132,8 @@ def census(module: types.ModuleType = heuristics) -> set[str]:
 # ---------------------------------------------------------------- EB1
 def test_eb1_docstring_has_exactly_13_labels():
     labels = parse_labels(heuristics.__doc__)
-    assert len(labels) == 13, labels
-    assert set(labels) == EXISTING_LABELS | NEW_LABELS
+    assert len(labels) == 14, labels  # iter 143 added omitted invoice date
+    assert set(labels) == EXISTING_LABELS | NEW_LABELS | LATER_LABELS
 
 
 def test_eb1_no_duplicate_labels():
@@ -200,7 +202,7 @@ def test_eb7_map_keys_equal_docstring_labels():
 def test_eb7_all_39_pairs_hold():
     secs = sections()
     pairs = [(s, p) for s in secs for p in LABEL_TO_PHRASE.values()]
-    assert len(pairs) == 39
+    assert len(pairs) == 42  # iter 143: 14 labels x 3 lists
     missing = [(s, p) for s, p in pairs if norm(p) not in norm(secs[s])]
     assert missing == []
 
@@ -271,7 +273,7 @@ def test_eb9_removed_date_order_bullet_is_caught(monkeypatch):
     monkeypatch.setattr(heuristics, "__doc__", cut)
     labels = set(parse_labels(heuristics.__doc__))
     assert CHECK_TO_LABEL["_check_date_order"] not in labels
-    assert len(labels) == 12
+    assert len(labels) == 13  # iter 143: 14 labels minus the cut one
     # every other mapped check still resolves
     others = {v for k, v in CHECK_TO_LABEL.items() if k != "_check_date_order"}
     assert others <= labels

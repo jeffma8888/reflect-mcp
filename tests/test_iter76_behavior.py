@@ -294,7 +294,9 @@ def test_eb5_heuristics_only_nothing_committed(name, thr):
         assert _status(r) == "error" and "unknown field(s): totl" in r["error_message"]
         return
     if name == "allnull" and thr == 0.70:  # iter 89: SRC labels a total, so the null total is flagged
-        assert _status(r) == "needs_review" and [f["field"] for f in r["flagged_fields"]] == ["total"]
+        # iter 143: SRC also labels "Date: 2026-03-14", so the null invoice date is flagged too.
+        assert _status(r) == "needs_review"
+        assert [f["field"] for f in r["flagged_fields"]] == ["invoice_date", "total"]
         return
     assert _status(r) == "ok"
     assert r["notes"] == NV_HO
@@ -306,7 +308,9 @@ def test_eb5_heuristics_only_nothing_committed(name, thr):
 def test_eb5_critic_nothing_committed(name, thr):
     r = _critic_validate(CASES[name], thr)
     if name == "allnull" and thr == 0.70:  # iter 89: SRC labels a total, so the null total is flagged
-        assert _status(r) == "needs_review" and [f["field"] for f in r["flagged_fields"]] == ["total"]
+        # iter 143: SRC also labels "Date: 2026-03-14", so the null invoice date is flagged too.
+        assert _status(r) == "needs_review"
+        assert [f["field"] for f in r["flagged_fields"]] == ["invoice_date", "total"]
         return
     assert _status(r) == "ok"
     assert r["notes"] == NV_CRITIC

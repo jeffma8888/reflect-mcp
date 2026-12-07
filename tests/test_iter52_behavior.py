@@ -105,6 +105,9 @@ class TestEB1AllFieldsDoomedSkipsCritic:
         non_null = {
             f for f in ALL_UNGROUNDED if getattr(data, f, None) is not None
         }
+        # iter 143: the explicit null invoice_date beside SOURCE's labelled date is
+        # an omission, so it is flagged alongside every committed field.
+        non_null |= {"invoice_date"}
         assert flagged_names == non_null, (
             f"Expected all non-null fields flagged: {non_null}, got {flagged_names}"
         )

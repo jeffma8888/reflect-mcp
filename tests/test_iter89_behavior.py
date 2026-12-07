@@ -300,7 +300,7 @@ def test_eb8_make_eval_pass(make_eval):
     assert make_eval.returncode == 0, out + make_eval.stderr
     assert "PASS" in out
     assert "SILENT" not in out
-    assert "8/8" in out, out
+    assert "9/9" in out, out  # iter 143: inv-014 is the ninth caught miss
 
 
 def test_eb8_head_src_on_new_dataset_is_silent(head_tree, tmp_path):
@@ -353,12 +353,19 @@ def test_eb10_all_null_on_labelled_total(tmp_path):
     code, out = _validate(ALLNULL, SRC, tmp_path)
     d = _j(out)
     assert d["status"] == "needs_review" and code == 1, d
-    assert [f["field"] for f in d["flagged_fields"]] == ["total"], d["flagged_fields"]
+    # iter 143: SRC also labels "Date: 2026-03-14", so the all-null envelope flags
+    # exactly total and invoice_date -- still no committed-field noise.
+    assert [f["field"] for f in d["flagged_fields"]] == ["invoice_date", "total"], d["flagged_fields"]
+
+
+# iter 143: a labelled date now flags a null invoice_date too, so the "no label keeps
+# HEAD" control drops the Date line as well as the Total line.
+SRC_NO_TOTAL_OR_DATE_LABEL = SRC_NOLABEL.replace("Date: 2026-03-14\n", "")
 
 
 def test_eb10_all_null_no_label_keeps_head(head_tree, tmp_path):
-    code, out = _validate(ALLNULL, SRC_NOLABEL, tmp_path)
-    hcode, hout = _validate(ALLNULL, SRC_NOLABEL, tmp_path, str(head_tree / "src"))
+    code, out = _validate(ALLNULL, SRC_NO_TOTAL_OR_DATE_LABEL, tmp_path)
+    hcode, hout = _validate(ALLNULL, SRC_NO_TOTAL_OR_DATE_LABEL, tmp_path, str(head_tree / "src"))
     d, h = _j(out), _j(hout)
     assert d["status"] == "ok" and code == 0, d
     assert (code, d) == (hcode, h)

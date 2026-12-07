@@ -34,10 +34,10 @@ HEUR = REPO / "src" / "reflect_mcp" / "heuristics.py"
 # sha256 of _differential_dump() (factors, reason_for per field, provenance
 # spans, provenance key order over golden + extra texts x 40 seeded mixes),
 # measured on a HEAD export before the src edit -- fixed literal (H1).
-HEAD_DIFF_SHA256 = "5df3292a6cc8a521edb8d4826f592c361a0658e4bb9053d0ded6defd21429036"
-HEAD_DIFF_CASES = 697
+HEAD_DIFF_SHA256 = "734f844e11f8af8140aa8bb5963b56d646047c24956a01316eb9aa8a572bae1e"  # iter 143: 71 null-date cases gain the omitted invoice date reason
+HEAD_DIFF_CASES = 738  # iter 143: inv-014 adds 41 golden-derived cases
 # sha1 of `eval/run_eval.py` stdout (stderr excluded) on a HEAD export.
-HEAD_EVAL_STDOUT_SHA1 = "6f99f2128404289d43efd086d9fbbfdc24b5c103"
+HEAD_EVAL_STDOUT_SHA1 = "ef169dc67563fa5132c0c69533dd55825b275235"
 
 
 @pytest.fixture(autouse=True)
@@ -371,7 +371,7 @@ def _tree() -> ast.Module:
 
 
 def test_eb10_line_cap():
-    assert len(HEUR.read_text(encoding="utf-8").splitlines()) <= 656
+    assert len(HEUR.read_text(encoding="utf-8").splitlines()) <= 690  # re-pinned iter 143 (#215 omitted invoice date)
 
 
 def test_eb10_find_number_span_has_no_try():

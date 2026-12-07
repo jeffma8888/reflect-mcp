@@ -233,10 +233,14 @@ def test_eb8_non_iso_keeps_iso_penalty(bad):
 
 def test_eb9_null_date_absent_everywhere():
     report = run_heuristics(SOURCE, _data(None))
-    assert "invoice_date" not in report.factors
-    assert "invoice_date" not in report.reasons
+    # iter 143: SOURCE labels its invoice date, so an explicit null gets exactly the
+    # omission reason; no ISO/grounding check runs on it and it has no provenance.
+    assert report.factors["invoice_date"] == 0.3
+    assert report.reasons["invoice_date"] == [
+        "source labels the invoice date as '2026-03-14', extraction left it null"
+    ]
     assert "invoice_date" not in report.provenance
-    assert report.factor_for("invoice_date") == 1.0
+    assert report.factor_for("invoice_date") == 0.3
 
 
 # ---------------------------------------------------------------------------

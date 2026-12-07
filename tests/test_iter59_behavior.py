@@ -60,7 +60,7 @@ NEW_LINES = [
 ]
 # iter 72: the live 9-row dataset (inv-009 adds one flagged catch).
 LIVE_NEW_LINES = [
-    "catch rate        : 100.0%  (8/8)",  # iter 77: inv-010 added; iter 83: inv-011; iter 89: inv-013
+    "catch rate        : 100.0%  (9/9)",  # iter 77: inv-010 added; iter 83: inv-011; iter 89: inv-013
     "silent-wrong      : 0",
     "false alarms      : 0",
 ]

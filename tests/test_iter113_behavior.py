@@ -33,7 +33,7 @@ REPO = Path(__file__).resolve().parents[1]
 GOLDEN = REPO / "eval" / "golden" / "dataset.jsonl"
 # sha256 of eval/golden/dataset.jsonl as shipped before iter 113 (fixed literal,
 # not a git baseline, so it survives the ship commit).
-GOLDEN_SHA256 = "43843904de624a1677542329761a3c47190f17da2d957484eb5f9602db10fe30"
+GOLDEN_SHA256 = "13bc9b592b41848e91cc98cffca23ab7358441c366df8b1e265701b06ce2d1d5"
 
 EU_TOTAL = "Total: 1.234,03 EUR"
 
@@ -203,7 +203,7 @@ def test_eb9_rewriter_examples():
 
 def test_eb9_golden_rows_clean_on_original_text():
     rows = _rows()
-    assert len(rows) == 13
+    assert len(rows) == 14  # iter 143: inv-014
     for row in rows:
         r = _run(row["text"], row["expected"])
         assert r.status == "ok" and not r.flagged_fields, (row["id"], _flagged(r))
@@ -248,8 +248,8 @@ def test_eb10_make_eval_unchanged():
     assert r.returncode == 0, r.stdout[-2000:] + r.stderr[-2000:]
     lines = r.stdout.splitlines()
     for line in (
-        "examples          : 13",
-        "field accuracy    : 91.2%  (83/91)",
+        "examples          : 14",
+        "field accuracy    : 90.8%  (89/98)",
         "silent-wrong      : 0",
     ):
         assert line in lines, (line, r.stdout[-2000:])

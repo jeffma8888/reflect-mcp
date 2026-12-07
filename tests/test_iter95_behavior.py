@@ -67,6 +67,7 @@ EXPECTED_LABELS = {
     "tax rate",
     "date order",
     "document count",
+    "omitted invoice date",  # iter 143
 }
 
 
@@ -109,7 +110,7 @@ def _golden_rows() -> list[dict]:
 
 def test_eb2_golden_has_13_rows_with_inv011_source():
     rows = _golden_rows()
-    assert len(rows) == 13
+    assert len(rows) == 14  # iter 143: inv-014
     inv011 = [r for r in rows if r["id"] == "inv-011"]
     assert len(inv011) == 1
     assert inv011[0]["text"] == S11
@@ -226,8 +227,8 @@ def test_eb7_make_eval_unchanged_and_readme_block_matches():
     assert r.returncode == 0, r.stdout[-2000:]
     out = r.stdout
     for line in (
-        "field accuracy    : 91.2%  (83/91)",
-        "catch rate        : 100.0%  (8/8)",
+        "field accuracy    : 90.8%  (89/98)",
+        "catch rate        : 100.0%  (9/9)",
         "silent-wrong      : 0",
         "false alarms      : 0",
         "  [inv-011] currency: expected 'USD' but got 'US Dollars'  (flagged)",
