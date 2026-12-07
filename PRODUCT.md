@@ -223,6 +223,11 @@ tool surface, small deps, MIT, publication-safe.
 | 215 | Explicit null `invoice_date` beside an invoice-date label (`Invoice date:`/`Date:`/`Dated`/`Issued`) is flagged as an omission, like `total` (iter-143 B2; 6/6 silent `ok` on HEAD) | High | Low | DONE (iter 143) |
 | 216 | Month-name dates with separator/ordinal/abbrev dot (`15-Mar-2024`, `March 15th, 2024`) ground `invoice_date`; keep `(?<!\w[/.-])` guard (iter-143 B1) | Med | Low | QUEUED |
 | 217 | MCP tool descriptions + `ToolResult` docstring say a started run's error carries `trace_id`; live-envelope key guard (iter-143 A1; 6 byte re-pins) | Low | Low | QUEUED |
+| 218 | OPERATOR pin: closed stdin (fd 0) exits 2 + one `Error:` line in extract/validate/`--batch`/`--file -`/`--data -`, not traceback rc 1 (iter-144 A1/B0) | High | Low | DONE (iter 144) |
+| 219 | fd 0 open but unreadable (`0>FILE`, EBADF mid-read) exits 2, via a stdin-scoped `OSError` catch (iter-144 B0 sibling; rc 1 on HEAD) | Med | Low | QUEUED |
+| 220 | Closed/unwritable stdout (`1>&-`, EBADF/ENOSPC) gets one `Error:` line, never rc 1/120; `1>&-` refused before paid calls (iter-144 B1) | Med | Low | QUEUED |
+| 221 | Tests: one `_golden_pins.py` holds eval-stdout sha1/dataset sha256/row count; 13 sha-literal modules import it (iter-144 B2; 0 src) | Med | Low | QUEUED |
+| 222 | Explicit null `invoice_number` beside a line-start invoice-number label is flagged; refuse date/`N of M` captures (iter-144 A2) | High | Low | QUEUED |
 
 ## Done ledger
 
@@ -332,3 +337,4 @@ _Spent DONE roadmap rows are archived verbatim in `PRODUCT_ARCHIVE.md`._
 - iter 141 — One `provenance = []` init per committed field; dead `except` gone; reports byte-identical (#127)
 - iter 142 — Generator reply wrapped in one key (`{"invoice": {...}}`) is read, not an all-null `ok` (#213)
 - iter 143 — Explicit null `invoice_date` beside an invoice-date label is flagged, not silent `ok` (#215)
+- iter 144 — Closed stdin (fd 0) exits 2 with one `Error:` line in both verbs, not a traceback rc 1 (#218)

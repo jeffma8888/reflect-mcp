@@ -163,6 +163,9 @@ def main() -> None:
             parser.error(
                 "--data - reads the fields from stdin, so pass the source text with --file PATH."
             )
+        if sys.stdin is None:  # fd 0 closed: an input error (2), never an AttributeError crash (1)
+            print("Error: --data - reads the fields from stdin, but stdin is closed.", file=sys.stderr)
+            sys.exit(2)
         try:
             args.data = sys.stdin.read()
         except UnicodeDecodeError as exc:

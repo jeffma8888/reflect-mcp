@@ -53,7 +53,7 @@ def _read_input_stream(args: argparse.Namespace) -> "typing.TextIO | None":
             print(f"Error: {'file not found' if isinstance(exc, FileNotFoundError) else 'cannot read file'}: {args.file}", file=sys.stderr)
             return None
     else:
-        if sys.stdin.isatty():
+        if sys.stdin is None or sys.stdin.isatty():  # None: fd 0 closed (cron/daemon) -> exit 2, not a crash
             print("Error: no input provided. Pipe text to stdin or use --file.", file=sys.stderr)
             return None
         return sys.stdin
