@@ -33,7 +33,12 @@ def _coerce_amounts(reply: dict[str, Any]) -> dict[str, Any]:
     pays a second full Generator call plus a sleep for a formatting quirk.
     The number is still grounded by the heuristics and graded by the Critic,
     and caller data never passes through here, so `validate` stays strict.
+    A reply wrapped in one non-field key (`{"invoice": {...}}`) is read as its
+    inner object if that shares a field; `extra="ignore"` would make it all-null.
     """
+    fields, inner = InvoiceData.model_fields, next(iter(reply.values())) if len(reply) == 1 else None
+    if isinstance(inner, dict) and not reply.keys() & fields and inner.keys() & fields:
+        reply = inner  # one level only: a nested wrapper has no field key and stays all-null
     return {**reply, **{f: _near_miss_amount(reply[f]) for f in _AMOUNT_FIELDS if f in reply}}
 
 

@@ -1,6 +1,16 @@
 # Foundry directions
 
 foundry directions -- reflect-mcp
+  iter-142
+    lenses: performance-and-throughput, narrative-and-docs
+    - Candidate A1 -- A Critic reply that writes `field_verdicts` as an object keyed by field name (`{"total": {"confidence": 0.9, ...}}`) is read on call 1, not bought again with a second paid Critic call that re-sends the whole document plus 0.5 s
+    - Candidate A2 -- A Generator reply wrapped in one object key (`{"invoice": {...}}`, `{"data": {...}}`) is read on call 1, so the two paid calls buy the extraction instead of an all-null `ok`
+    - Candidate A3 -- The one paid retry names every rejected field: the retry reason uses `errors(include_url=False)` one-liners, so pydantic's docs URL stops eating the 300-char cap (roadmap #131)
+    - Candidate B1 -- README stops saying only a null `total` is ever flagged: a null *or omitted* `invoice_number` on a two-invoice source is flagged too (iter 125), and a behaviour-derived guard ties the prose to the null fields the gate actually flags
+    - Candidate B2 -- README's CLI refusal list names over-deep JSON (iter 138) beside the over-long integer, pinned by a test that runs every refusal class
+    - Candidate B3 -- The Critic and Generator role cards state the rules the gate enforces: labelled shipping/fee/discount lines count in arithmetic, and a credit note keeps its minus (roadmap #166, re-pitch)
+    winner: A2
+    ship: pending (not yet decided)
   iter-141
     lenses: unknown
     - Candidate A1 -- `--batch` validate rows pass `record["data"]` straight to `pipeline.validate`, deleting the CLI's copy of the caller-key rule
@@ -10,7 +20,7 @@ foundry directions -- reflect-mcp
     - Candidate B2 -- The parse/schema retry stops sleeping a fixed 0.5 s before its second paid call (roadmap #26)
     - Candidate B3 -- A Critic reply with `"rationale": null` or `"summary": null` is read on call 1 as empty prose, not bought again with a second paid Critic call plus 0.5 s (roadmap #129, narrowed)
     winner: A3
-    ship: pending (not yet decided)
+    ship: PUSHED 9b097fa
   iter-139
     lenses: hardening/DX, integration-and-adoption
     - Candidate A1 -- A Critic *provider* error (timeout, 429, 5xx) after the paid Generator call keeps the extraction as `data`, the same as a Critic parse failure already does
@@ -1030,4 +1040,4 @@ foundry directions -- reflect-mcp
     - Candidate B3 -- Eval as a console-script verb: `reflect-mcp eval`
     winner: B1
     ship: PUSHED 78ab8ff
-103 scouted iterations
+104 scouted iterations

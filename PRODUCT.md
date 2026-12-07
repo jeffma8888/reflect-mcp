@@ -218,6 +218,8 @@ tool surface, small deps, MIT, publication-safe.
 | 210 | README §7/§10 null contract names both null-flag exceptions (`total`, `invoice_number`); census guard (iter-137 A1) | Med | Low | QUEUED |
 | 211 | Critic provider error (timeout/429/5xx) keeps the paid Generator extraction as envelope `data` (iter-139 A1) | Med | Med | QUEUED |
 | 212 | Malformed Bedrock response body raises one clear provider error, not `AttributeError`/`TypeError` (iter-139 A3) | Low | Low | QUEUED |
+| 213 | Generator reply wrapped in one non-field key (`{"invoice": {...}}`) is read as its inner object, not an all-null `ok` after 2 paid calls (iter-142 A2; 13/13 golden) | High | Low | DONE (iter 142) |
+| 214 | Critic `field_verdicts` keyed by field name read on call 1; non-empty, keys from field list only (iter-142 A1; −1 paid call) | Med | Low | QUEUED |
 
 ## Done ledger
 
@@ -325,3 +327,4 @@ _Spent DONE roadmap rows are archived verbatim in `PRODUCT_ARCHIVE.md`._
 - iter 138 — >4300-digit or over-deep JSON model reply is retried, Critic keeps `data`; CLI exits 2, not 1 (#134)
 - iter 139 — Non-UTF-8 stdin (source, `--batch`, `--data -`) exits 2 under any locale, not `ok` (#194, #135)
 - iter 141 — One `provenance = []` init per committed field; dead `except` gone; reports byte-identical (#127)
+- iter 142 — Generator reply wrapped in one key (`{"invoice": {...}}`) is read, not an all-null `ok` (#213)
