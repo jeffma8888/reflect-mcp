@@ -200,7 +200,7 @@ tool surface, small deps, MIT, publication-safe.
 | 207 | Generator amount placeholder `""`/`N/A`/`null`/`-` read as null on call 1; needs a subtotal/tax omission check first (silent ok) (iter-136 A2) | Low | Med | QUEUED |
 | 208 | README §5/§7 list which amount strings `extract` coerces on call 1 vs retries; `validate` stays strict; test executes each form (iter-136 B2; after #207) | Med | Low | QUEUED |
 | 209 | README §6 offline-testing snippet: `reflect_mcp.scripted.ScriptedLLMClient` + manual pipeline, exec'd by a test (iter-136 B3; 0 red) | Low | Low | QUEUED |
-| 210 | README §7/§10 null contract names both null-flag exceptions (`total`, `invoice_number`); census guard (iter-137 A1) | Med | Low | QUEUED |
+| 210 | README §7/§10 null contract names all null-flag fields (`total`, `invoice_date`, `invoice_number` null or omitted); behaviour-derived census guard (iter-148 B1) | Med | Low | DONE (iter 148) |
 | 211 | Critic provider error (timeout/429/5xx) keeps the paid Generator extraction as envelope `data` (iter-139 A1) | Med | Med | QUEUED |
 | 212 | Malformed Bedrock response body raises one clear provider error, not `AttributeError`/`TypeError` (iter-139 A3) | Low | Low | QUEUED |
 | 213 | Generator reply wrapped in one non-field key (`{"invoice": {...}}`) is read as its inner object, not an all-null `ok` after 2 paid calls (iter-142 A2; 13/13 golden) | High | Low | DONE (iter 142) |
@@ -219,6 +219,9 @@ tool surface, small deps, MIT, publication-safe.
 | 226 | `_read_text` refuses blank input once; both verbs `return 0 if ok else 1` (iter-146 C1; cli.py −9, 8 line-pin re-pins; pair with #76) | Low | Low | QUEUED |
 | 227 | `_find_number_span` skips EU-token fragments via a precomputed position set: a wrong amount on a decimal-comma doc is linear, not quadratic (iter-147 B1) | Med | Low | DONE (iter 147) |
 | 228 | Multi-file `extract --file a b --batch-concurrency N` reuses the batch thread pool (iter-147 B2; 8 files 4.1 s → 1.0 s at N=4; 2 EB6 re-pins) | Med | Low | QUEUED |
+| 229 | `_check_date` passes its date tokens to `_check_date_order` instead of rescanning (iter-148 A2; −1 line, −16% heuristics CPU, 20k differential identical) | Low | Low | QUEUED |
+| 230 | Generator amount `"$ 1,234.50"` (symbol + one space) read on call 1, not a paid retry (iter-148 A3; 0 net lines, 4 iter130/135 scope re-pins) | Med | Low | QUEUED |
+| 231 | README multi-file paragraph names every `extract --file a b` refusal (`-`, blank, `--batch`), each run by a test (iter-148 B2; after #228) | Low | Low | QUEUED |
 
 ## Done ledger
 
@@ -332,3 +335,4 @@ _Spent DONE roadmap rows are archived verbatim in `PRODUCT_ARCHIVE.md`._
 - iter 145 — `--batch` blank or non-string `text` is an error row with 0 model calls, not a paid `ok` (#25)
 - iter 146 — `extract --file a.txt b.txt` emits one JSONL row per file (`id` = path), not last-wins (#224)
 - iter 147 — Wrong amount on a decimal-comma invoice grounds in linear time, not quadratic (#227)
+- iter 148 — README null contract names `invoice_number` (null or omitted) too; behaviour-derived guard (#210)

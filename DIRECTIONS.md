@@ -1,6 +1,16 @@
 # Foundry directions
 
 foundry directions -- reflect-mcp
+  iter-148
+    lenses: performance-and-throughput
+    - Candidate A1 -- Multi-file `extract --file a b ... --batch-concurrency N` overlaps the per-file paid calls on the existing batch thread pool (roadmap #228)
+    - Candidate A2 -- `_check_date` hands its date tokens to `_check_date_order` instead of scanning the whole document for them a second time (heuristics −1 line, ~16% faster)
+    - Candidate A3 -- A Generator amount written with a currency symbol and one space (`"$ 1,234.50"`, `"€ 9.99"`, `"£ 77.10"`) is read on call 1, not bought again with a second paid Generator call plus a 0.5 s sleep
+    - Candidate B1: README's null contract names the null-or-omitted `invoice_number` the document-count check flags, and a behaviour-derived census guard keeps it true
+    - Candidate B2: README's multi-file paragraph lists every refusal the iter-146 `extract --file a b` path enforces, each one executed by a test
+    - Candidate B3: The MCP `outputSchema` says a `flagged_fields` entry can carry `value: null` and what `reason` holds, so a host agent stops assuming a flag always has a value
+    winner: B1
+    ship: pending (not yet decided)
   iter-147
     lenses: simplification-and-deletion, performance-and-throughput
     - Candidate A1 -- One date-label walk in heuristics: `_date_role_labels` and `_labelled_invoice_date` share one `_labelled_date_tokens(line)` generator (roadmap #225, heuristics.py 690 → 680)
@@ -10,7 +20,7 @@ foundry directions -- reflect-mcp
     - Candidate B2 -- `extract --file a.txt b.txt … --batch-concurrency N` runs a folder of invoices concurrently: 8 files take 1.04 s instead of 4.11 s at N=4 (the iter-146 multi-file path is serial-only today)
     - Candidate B3 -- A document repeated within one run is paid for once: `extract --file a.txt a.txt copy.txt b.txt` takes 4 paid calls instead of 8 (roadmap #162, re-pitch: iter 146 added duplicate *paths*)
     winner: B1
-    ship: pending (not yet decided)
+    ship: PUSHED e4fd8cb
   iter-146
     lenses: unknown
     - Candidate A1 -- `extract --file a.txt b.txt …` (or a shell glob) runs each file as one batch row with `"id": "<path>"`, so a folder of invoices becomes a corpus run with no hand-built JSONL; and a second `--file` stops being silently dropped
@@ -1090,4 +1100,4 @@ foundry directions -- reflect-mcp
     - Candidate B3 -- Eval as a console-script verb: `reflect-mcp eval`
     winner: B1
     ship: PUSHED 78ab8ff
-109 scouted iterations
+110 scouted iterations
