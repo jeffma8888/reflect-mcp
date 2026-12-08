@@ -104,6 +104,21 @@ def _process_one_line(
     return json.dumps({**echo, **result.model_dump()}), code
 
 
+def _file_row(pipeline: "ReflectivePipeline", path: str) -> tuple[str, int]:
+    """One multi-file ``extract`` row: the file runs as the batch line ``{"id": path, "text": ...}``.
+
+    A file that cannot be read is that file's error row (exit 3), not an abort,
+    so one bad path in ``invoices/*.txt`` never hides the rows of the others.
+    """
+    try:
+        with open(path, encoding="utf-8") as handle:
+            text = handle.read()
+    except (OSError, UnicodeDecodeError) as exc:
+        reason = "file not found" if isinstance(exc, FileNotFoundError) else "cannot read file"
+        return _error_json(f"{reason}: {path}", {"id": path}), 3
+    return _process_one_line(pipeline, json.dumps({"id": path, "text": text}))
+
+
 def _windowed(pool: ThreadPoolExecutor, process: typing.Callable[[str], tuple[str, int]],
               lines: typing.Iterable[str], size: int) -> typing.Iterator[tuple[str, int]]:
     """Yield results in input order, <= *size* in flight (``executor.map`` reads all input first)."""
@@ -117,7 +132,7 @@ def _windowed(pool: ThreadPoolExecutor, process: typing.Callable[[str], tuple[st
 
 
 def _run_batch(
-    stream: "typing.TextIO",
+    stream: typing.Iterable[str],
     process: typing.Callable[[str], tuple[str, int]],
     concurrency: int,
 ) -> int:
@@ -163,7 +178,10 @@ def run_extract_from_args(args: argparse.Namespace) -> int:
     if args.batch_concurrency is not None and not args.batch:
         print("Error: --batch-concurrency requires --batch.", file=sys.stderr)
         return 2
-    if args.batch:
+    if isinstance(args.file, list) and (args.batch or any(p == "-" or not p.strip() for p in args.file)):
+        print("Error: several --file paths take no --batch, no '-' and no blank path.", file=sys.stderr)
+        return 2
+    if args.batch or isinstance(args.file, list):  # several files: one batch row per file
         return _run_jsonl_batch(args)
 
     text = _read_text(args)
@@ -203,7 +221,8 @@ def _run_jsonl_batch(args: argparse.Namespace, validate: bool = False) -> int:
     """
     from reflect_mcp.pipeline import build_default_pipeline  # noqa: PLC0415
 
-    stream = _read_input_stream(args)
+    paths = args.file if isinstance(args.file, list) else None  # multi-file extract: no stream to open
+    stream = paths or _read_input_stream(args)
     if stream is None:
         return 2
 
@@ -218,12 +237,13 @@ def _run_jsonl_batch(args: argparse.Namespace, validate: bool = False) -> int:
             return 3
 
         def process(raw_line: str) -> tuple[str, int]:
-            return _process_one_line(pipeline, raw_line, validate)
+            return _file_row(pipeline, raw_line) if paths else _process_one_line(pipeline, raw_line, validate)
 
         concurrency = args.batch_concurrency if args.batch_concurrency is not None else 1
         return _run_batch(stream, process, concurrency)
     finally:
-        _close_input(stream)
+        if paths is None:
+            _close_input(stream)
 
 
 def run_validate(argv: list[str] | None = None) -> int:
@@ -235,6 +255,9 @@ def run_validate_from_args(args: argparse.Namespace) -> int:
     """Run validate from a pre-parsed *args* namespace, return exit code."""
     if args.batch_concurrency is not None and not args.batch:
         print("Error: --batch-concurrency requires --batch.", file=sys.stderr)
+        return 2
+    if isinstance(args.file, list):
+        print("Error: validate takes one --file path.", file=sys.stderr)
         return 2
     if args.batch != (args.data is None):
         print("Error: validate needs exactly one of --data or --batch.", file=sys.stderr)

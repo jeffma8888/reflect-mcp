@@ -1,6 +1,16 @@
 # Foundry directions
 
 foundry directions -- reflect-mcp
+  iter-146
+    lenses: unknown
+    - Candidate A1 -- `extract --file a.txt b.txt …` (or a shell glob) runs each file as one batch row with `"id": "<path>"`, so a folder of invoices becomes a corpus run with no hand-built JSONL; and a second `--file` stops being silently dropped
+    - Candidate A2 -- The provider seam is public: `LLMClient` and `ScriptedLLMClient` join `reflect_mcp.__all__`, and README §6 shows "bring your own client / test your integration offline" in a snippet that a test executes (roadmap #197 + #209)
+    - Candidate A3 -- `pipeline.validate(text, result)` accepts the library's own `ExtractionResult`, so an in-process extract → re-verify round trip works like a saved one (roadmap #200)
+    - Candidate C1 -- One single-document read in cli.py: `_read_text` also refuses blank input, and both verbs return `0 if ok else 1`, which deletes 2 copies of the "input is empty" block and 2 copies of the 4-line exit tail (cli.py 281 → 272)
+    - Candidate C2 -- One date-label walk in heuristics: `_date_role_labels` and iter 143's `_labelled_invoice_date` share a `_labelled_date_tokens(line)` generator instead of two copies of the same sort + "label = text since the previous token" loop (heuristics.py 690 → 680)
+    - Candidate C3 -- One source-size budget: a single test with a `cli.py <= 281` cap replaces the 8 cli.py line-count equality pins and the test-about-test pins that check the other pins' comments (roadmap #76)
+    winner: A1
+    ship: pending (not yet decided)
   iter-145
     lenses: unknown
     - Candidate A1 -- fd 0 open but unreadable (`0>FILE`, write-only) exits 2 with one `Error:` line in extract, validate, `--batch` and `--data -`, not an EBADF traceback and rc 1 (= needs_review) (roadmap #219)
@@ -10,7 +20,7 @@ foundry directions -- reflect-mcp
     - Candidate B2 -- a `--batch` error row names the input line it came from (`"line": N`, 1-based physical line), so an id-less failure can be found and joined
     - Candidate B3 -- `reflect-mcp --output-schema` prints the result-row JSON Schema MCP hosts already get as `outputSchema`, so CLI/CI consumers can validate the rows they script against (roadmap #115, third pitch)
     winner: B1
-    ship: pending (not yet decided)
+    ship: PUSHED 5154deb
   iter-144
     lenses: new-capability, hardening/DX
     - Candidate A1 -- OPERATOR pin: a closed stdin (fd 0) exits 2 with one `Error:` line in extract, validate, `--batch` and `--data -`, not a traceback and exit 1
@@ -1070,4 +1080,4 @@ foundry directions -- reflect-mcp
     - Candidate B3 -- Eval as a console-script verb: `reflect-mcp eval`
     winner: B1
     ship: PUSHED 78ab8ff
-107 scouted iterations
+108 scouted iterations

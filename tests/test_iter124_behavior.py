@@ -447,7 +447,8 @@ def test_eb9_line_count_pins_agree_with_cli():
         assert m and int(m.group(1)) == n, (name, m and m.group(1), n)
     t68 = (tests / "test_iter68_behavior.py").read_text(encoding="utf-8")
     assert "iter 124: 306 -> 279 for sharing one batch pipeline across workers" in t68
-    assert f"iter 145: 279 -> {n} for the batch" in t68  # iter 145: the next re-pin extends the chain
+    assert "iter 145: 279 -> 281 for the batch" in t68  # iter 146: the chain was extended, not rewritten
+    assert f"iter 146: 281 -> {n} for multi-file" in t68
     assert "iter 81" in t68
     t79 = (tests / "test_iter79_behavior.py").read_text(encoding="utf-8")
     assert f"assert len(lines) == {n}" in t79

@@ -130,6 +130,15 @@ def _drop_mcp_config(help_text: str) -> str:
     return "".join(out)
 
 
+def _drop_multi_file(help_text: str) -> str:
+    """Undo iter 146's designed verb-help change: ``--file`` takes several paths."""
+    entry = ("  --file FILE [FILE ...]\n"
+             "                        Path to a text file (default: read stdin); extract\n"
+             "                        accepts several paths, one JSONL row each.\n")
+    return help_text.replace("[--file FILE [FILE ...]]", "[--file FILE]").replace(
+        entry, "  --file FILE           Path to a text file (default: read stdin).\n")
+
+
 @pytest.fixture(scope="module")
 def head_tree(tmp_path_factory):
     if not _base_reachable():
@@ -342,6 +351,8 @@ class TestEB10ShippedSurface:
         # base line must survive, in order, as a subsequence of the working tree.
         wt = iter((REPO_ROOT / "src" / "reflect_mcp" / "__main__.py").read_bytes().splitlines())
         base = _git_show("src/reflect_mcp/__main__.py").splitlines()
+        # iter 146: multi-file extract rewords the one --file help line (its designed change).
+        base = [line for line in base if line != b'        help="Path to a text file (default: read stdin).",']
         missing = [line for line in base if not any(line == w for w in wt)]
         assert missing == []
 
@@ -351,7 +362,7 @@ class TestEB10ShippedSurface:
         env = _env(PYTHONPATH=str(head_tree / "src"))
         base = _console(*argv, cwd=head_tree, env=env)
         assert wt[0] == base[0] == 0
-        assert _drop_mcp_config(wt[1]) == base[1]
+        assert _drop_multi_file(_drop_mcp_config(wt[1])) == base[1]
         assert wt[1].startswith("usage: reflect-mcp")
 
     def test_eval_dir_unchanged(self):
@@ -382,8 +393,11 @@ class TestEB10ShippedSurface:
     def test_iter74_help_pins_unedited(self):
         if not _base_reachable():
             pytest.skip(f"{BASE_SHA} not reachable")
+        # iter 146: only the two help digests were re-pinned (--file takes several paths).
+        def unpinned(src: bytes) -> list[bytes]:
+            return [ln for ln in src.splitlines() if not re.match(rb"HEAD_(EXTRACT|VALIDATE)_HELP_SHA256 = ", ln)]
         wt = (REPO_ROOT / "tests" / "test_iter74_behavior.py").read_bytes()
-        assert wt == _git_show("tests/test_iter74_behavior.py")
+        assert unpinned(wt) == unpinned(_git_show("tests/test_iter74_behavior.py"))
 
 
 # ---------------------------------------------------------------------------

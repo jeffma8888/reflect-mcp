@@ -214,6 +214,9 @@ tool surface, small deps, MIT, publication-safe.
 | 221 | Tests: one `_golden_pins.py` holds eval-stdout sha1/dataset sha256/row count; 13 sha-literal modules import it (iter-144 B2; 0 src) | Med | Low | QUEUED |
 | 222 | Explicit null `invoice_number` beside a line-start invoice-number label is flagged; refuse date/`N of M` captures (iter-144 A2) | High | Low | QUEUED |
 | 223 | `--batch` line whose `text` is empty/whitespace/non-string gets an error row (exit 3), 0 model calls, not a paid all-null `ok` (iter-145 B1) | High | Low | DONE (iter 145) |
+| 224 | `extract --file a.txt b.txt` (glob/repeated `--file`) runs one batch row per file, `"id"` = path; validate/`--batch` + several paths exit 2, not last-wins (iter-146 A1) | High | Low | DONE (iter 146) |
+| 225 | One `_labelled_date_tokens(line)` walk shared by `_date_role_labels` + `_labelled_invoice_date` (iter-146 C2; −10 lines, 180k-case differential 0 diffs) | Low | Low | QUEUED |
+| 226 | `_read_text` refuses blank input once; both verbs `return 0 if ok else 1` (iter-146 C1; cli.py −9, 8 line-pin re-pins; pair with #76) | Low | Low | QUEUED |
 
 ## Done ledger
 
@@ -325,3 +328,4 @@ _Spent DONE roadmap rows are archived verbatim in `PRODUCT_ARCHIVE.md`._
 - iter 143 — Explicit null `invoice_date` beside an invoice-date label is flagged, not silent `ok` (#215)
 - iter 144 — Closed stdin (fd 0) exits 2 with one `Error:` line in both verbs, not a traceback rc 1 (#218)
 - iter 145 — `--batch` blank or non-string `text` is an error row with 0 model calls, not a paid `ok` (#25)
+- iter 146 — `extract --file a.txt b.txt` emits one JSONL row per file (`id` = path), not last-wins (#224)

@@ -199,6 +199,7 @@ reflect-mcp extract --field-threshold 0.85 --overall-threshold 0.80 --file invoi
 # batch extract: process a corpus as JSONL (one {"text": "..."} per line)
 cat invoices.jsonl | reflect-mcp extract --batch
 reflect-mcp extract --batch --file invoices.jsonl
+reflect-mcp extract --file invoices/*.txt   # several files: one JSONL row per file
 reflect-mcp extract --batch --field-threshold 0.85 --overall-threshold 0.80
 
 # concurrent batch: overlap LLM calls across documents (4 workers)
@@ -221,6 +222,8 @@ cat extracted.jsonl | reflect-mcp validate --batch --batch-concurrency 4
 `reflect-mcp --version` prints the same version an MCP host sees as `serverInfo.version` in the `initialize` handshake.
 
 `--file -` reads stdin, exactly as omitting `--file` does, so a wrapper or Makefile can pass `-` for piped input; a file literally named `-` is passed as `./-`.
+
+`extract --file` with several paths (a shell glob, or a repeated `--file`) prints one compact JSON row per file, in argument order, with `"id"` = the path as given leading each row; exit code is the worst row severity as in `--batch`, a file that cannot be read (missing, a directory, no permission, not UTF-8) or is empty becomes that file's error row without stopping the rest, and `validate` and `--batch` take one `--file` path (several exit 2).
 
 `validate --data -` reads the fields JSON (a bare object or a stored result envelope) from stdin, so the two verbs join in one pipe: `reflect-mcp extract --file invoice.txt | reflect-mcp validate --file invoice.txt --data -`. `--file PATH` is then required, since stdin cannot carry both the fields and the source text.
 

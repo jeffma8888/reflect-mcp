@@ -79,8 +79,10 @@ def _add_common_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--file",
         dest="file",
+        nargs="+",
+        action=_FilePaths,
         default=None,
-        help="Path to a text file (default: read stdin).",
+        help="Path to a text file (default: read stdin); extract accepts several paths, one JSONL row each.",
     )
     parser.add_argument(
         "--field-threshold",
@@ -103,6 +105,20 @@ def _add_common_args(parser: argparse.ArgumentParser) -> None:
         default=False,
         help="Skip the Critic LLM call; use only deterministic heuristics for verification.",
     )
+
+
+class _FilePaths(argparse.Action):
+    """Accumulate ``--file`` paths across repeated flags, so the last one never silently wins.
+
+    One path is stored as a plain ``str`` (several as a list), so every single-file
+    code path keeps seeing exactly the value it saw before multi-file existed.
+    """
+
+    def __call__(self, parser: argparse.ArgumentParser, namespace: argparse.Namespace,
+                 values: typing.Any, option_string: str | None = None) -> None:
+        prior = getattr(namespace, self.dest)
+        paths = ([] if prior is None else [prior] if isinstance(prior, str) else prior) + list(values)
+        setattr(namespace, self.dest, paths[0] if len(paths) == 1 else paths)
 
 
 def _populate_extract_parser(parser: argparse.ArgumentParser) -> None:
