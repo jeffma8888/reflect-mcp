@@ -46,7 +46,7 @@ MARK = "more than one document"
 # input (72 pairs x {a, b, stitched, null}) with ``invoice_number`` removed.
 HEAD_OTHER_FIELDS_SHA256 = "1aa9a872f6882ede08f084e35a43fdb3da85a7c54e20f4afbc9ffed5aac94289"
 # sha256 of `make eval` stdout (stderr carries per-run JSON logs, excluded).
-HEAD_EVAL_STDOUT_SHA256 = "6e69f86b807b8c8a271f347f662e7ab0869e4ea7d47a10b552269547f1caa9c3"
+HEAD_EVAL_STDOUT_SHA256 = "9de8541d9bc29a73290cae92d25ce23b8d0a1702b780d54f469543d717047e68"
 # On HEAD every EB1 input had invoice_number factor 1.0 and no reason, and
 # every golden row had empty factors and reasons (measured, same export).
 
@@ -290,7 +290,7 @@ def test_eb7_mid_line_reference_does_not_count(rid, line):
 # ---------------------------------------------------------------------------
 
 def test_eb8_golden_rows_heuristics_identical_to_head():
-    assert len(ROWS) == 14  # iter 143: inv-014
+    assert len(ROWS) == 15  # iter 143: inv-014; iter 149: inv-015
     for rid, row in ROWS.items():
         h = _hrep(row["text"], row["expected"])
         assert h == {"f": {}, "r": {}}, (rid, h)
@@ -302,7 +302,7 @@ def test_eb8_make_eval_stdout_byte_identical_to_head():
     proc = subprocess.run(["make", "eval"], cwd=REPO, capture_output=True,
                           text=True, timeout=300)
     assert proc.returncode == 0, proc.stdout[-2000:] + proc.stderr[-2000:]
-    assert "PASS: field accuracy 90.8% >= required 90.0%" in proc.stdout
+    assert "PASS: field accuracy 91.4% >= required 90.0%" in proc.stdout
     digest = hashlib.sha256(proc.stdout.encode("utf-8")).hexdigest()
     assert digest == HEAD_EVAL_STDOUT_SHA256, proc.stdout[-1500:]
 

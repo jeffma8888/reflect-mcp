@@ -34,10 +34,10 @@ HEURISTICS_PY = REPO / "src" / "reflect_mcp" / "heuristics.py"
 
 # sha256 of the ordered golden run_heuristics dump (see _golden_dump), measured
 # on a HEAD export (PYTHONPATH=<export>/src) -- fixed literal, ship-safe (H1).
-HEAD_GOLDEN_DUMP_SHA256 = "8bb3eb54f2a38f8d0c2ce092b7fb36f83c424b615a9a4a9929051899f591d8e6"
+HEAD_GOLDEN_DUMP_SHA256 = "520308282697d207ffa87ee0c5b3a3cdbd671fcdd18ce5fa8114cbb39f1b1a09"  # iter 149: + inv-015 (rows 1-14 unchanged)
 # sha1 of `eval/run_eval.py` stdout measured on a HEAD export (same literal as
 # iter-129/131 pins; golden set unchanged).
-HEAD_EVAL_STDOUT_SHA1 = "ef169dc67563fa5132c0c69533dd55825b275235"
+HEAD_EVAL_STDOUT_SHA1 = "7c62175d5beb49d9f7bdaf43eda67b3cd4b3e8be"  # re-pinned iter 149 (inv-015)
 
 ONE_SCAN = "p.finditer(text) if target in _date_readings"
 ORDER_TEXT = "Invoice date: 03/04/2024\nDue date: 25/04/2024"
@@ -91,12 +91,12 @@ def _hermetic_env() -> dict[str, str]:
 
 
 def test_eb1_golden_has_13_rows():
-    assert len(_rows()) == 14  # iter 143: inv-014
+    assert len(_rows()) == 15  # iter 143: inv-014; iter 149: inv-015
 
 
 def test_eb1_golden_dump_matches_head_export():
     dump = _golden_dump()
-    assert len(dump) == 14  # iter 143: inv-014
+    assert len(dump) == 15  # iter 143: inv-014; iter 149: inv-015
     blob = json.dumps(dump, sort_keys=True)
     assert hashlib.sha256(blob.encode()).hexdigest() == HEAD_GOLDEN_DUMP_SHA256
 
@@ -239,5 +239,5 @@ def test_eb10_eval_exits_zero_with_head_identical_stdout():
         env=_hermetic_env(),
     )
     assert proc.returncode == 0, proc.stdout[-2000:] + proc.stderr[-2000:]
-    assert "90.8%" in proc.stdout
+    assert "91.4%" in proc.stdout  # iter 149: inv-015
     assert hashlib.sha1(proc.stdout.encode()).hexdigest() == HEAD_EVAL_STDOUT_SHA1

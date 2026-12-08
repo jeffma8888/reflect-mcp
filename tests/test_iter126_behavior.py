@@ -36,9 +36,9 @@ G8 = ["inv-001", "inv-006", "inv-007", "inv-009", "inv-010", "inv-011",
 # (ship-safe, H1: no git baseline at test time).
 # sha256 of canonical JSON {row_id: {"f": factors, "r": reasons}} of
 # run_heuristics(row.text, InvoiceData(**row.expected)) over all 13 golden rows.
-HEAD_GOLDEN_HEURISTICS_SHA256 = "294de7017c9d317ab6b5afd9ae38f363c8b328579a485c4f98b72a6dd7bbaab0"
+HEAD_GOLDEN_HEURISTICS_SHA256 = "d85a70cce3e015d5fd99d3326338d9de8b8b802359a73ff80c8318d89cbbc35d"  # iter 149: + inv-015 (clean; rows 1-14 unchanged)
 # sha256 of `make eval` stdout (same literal pinned by iter-125 EB8).
-HEAD_EVAL_STDOUT_SHA256 = "6e69f86b807b8c8a271f347f662e7ab0869e4ea7d47a10b552269547f1caa9c3"
+HEAD_EVAL_STDOUT_SHA256 = "9de8541d9bc29a73290cae92d25ce23b8d0a1702b780d54f469543d717047e68"
 
 
 @pytest.fixture(autouse=True)
@@ -291,7 +291,7 @@ def _golden_heuristics() -> dict:
 
 def test_eb8_golden_heuristics_identical_to_head():
     rep = _golden_heuristics()
-    assert len(rep) == 14  # iter 143: inv-014
+    assert len(rep) == 15  # iter 143: inv-014; iter 149: inv-015
     blob = json.dumps(rep, sort_keys=True, separators=(",", ":"))
     assert hashlib.sha256(blob.encode("utf-8")).hexdigest() == HEAD_GOLDEN_HEURISTICS_SHA256, blob[:2000]
 
@@ -300,7 +300,7 @@ def test_eb8_make_eval_stdout_byte_identical_to_head():
     proc = subprocess.run(["make", "eval"], cwd=REPO, capture_output=True,
                           text=True, timeout=300)
     assert proc.returncode == 0, proc.stdout[-2000:] + proc.stderr[-2000:]
-    assert "90.8%" in proc.stdout
+    assert "91.4%" in proc.stdout  # iter 149: inv-015
     digest = hashlib.sha256(proc.stdout.encode("utf-8")).hexdigest()
     assert digest == HEAD_EVAL_STDOUT_SHA256, proc.stdout[-1500:]
 

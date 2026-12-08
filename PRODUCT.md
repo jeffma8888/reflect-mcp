@@ -206,7 +206,7 @@ tool surface, small deps, MIT, publication-safe.
 | 213 | Generator reply wrapped in one non-field key (`{"invoice": {...}}`) is read as its inner object, not an all-null `ok` after 2 paid calls (iter-142 A2; 13/13 golden) | High | Low | DONE (iter 142) |
 | 214 | Critic `field_verdicts` keyed by field name read on call 1; non-empty, keys from field list only (iter-142 A1; −1 paid call) | Med | Low | QUEUED |
 | 215 | Explicit null `invoice_date` beside an invoice-date label (`Invoice date:`/`Date:`/`Dated`/`Issued`) is flagged as an omission, like `total` (iter-143 B2; 6/6 silent `ok` on HEAD) | High | Low | DONE (iter 143) |
-| 216 | Month-name dates with separator/ordinal/abbrev dot (`15-Mar-2024`, `March 15th, 2024`) ground `invoice_date`; keep `(?<!\w[/.-])` guard (iter-143 B1) | Med | Low | QUEUED |
+| 216 | Month-name dates with separator/ordinal/abbrev dot (`15-Mar-2024`, `March 15th, 2024`) ground `invoice_date`; keep `(?<!\w[/.-])` guard (iter-143 B1) | Med | Low | DONE (iter 149) |
 | 217 | MCP tool descriptions + `ToolResult` docstring say a started run's error carries `trace_id`; live-envelope key guard (iter-143 A1; 6 byte re-pins) | Low | Low | QUEUED |
 | 218 | OPERATOR pin: closed stdin (fd 0) exits 2 + one `Error:` line in extract/validate/`--batch`/`--file -`/`--data -`, not traceback rc 1 (iter-144 A1/B0) | High | Low | DONE (iter 144) |
 | 219 | fd 0 open but unreadable (`0>FILE`, EBADF mid-read) exits 2, via a stdin-scoped `OSError` catch (iter-144 B0 sibling; rc 1 on HEAD) | Med | Low | QUEUED |
@@ -222,6 +222,9 @@ tool surface, small deps, MIT, publication-safe.
 | 229 | `_check_date` passes its date tokens to `_check_date_order` instead of rescanning (iter-148 A2; −1 line, −16% heuristics CPU, 20k differential identical) | Low | Low | QUEUED |
 | 230 | Generator amount `"$ 1,234.50"` (symbol + one space) read on call 1, not a paid retry (iter-148 A3; 0 net lines, 4 iter130/135 scope re-pins) | Med | Low | QUEUED |
 | 231 | README multi-file paragraph names every `extract --file a b` refusal (`-`, blank, `--batch`), each run by a test (iter-148 B2; after #228) | Low | Low | QUEUED |
+| 232 | MCP `extract`/`validate` descriptions + `ToolResult.flagged_fields` say a flag can carry `value: null` (source labels a value the extraction left null), not "nulls for absent fields" (iter-149 A1; 3 description byte re-pins) | Med | Low | QUEUED |
+| 233 | gate.py docstring + :139 comment state the real null-flag rule (any heuristic reason, not only omission checks); in place under the 185-line cap (iter-149 A2; 0 pins) | Low | Low | QUEUED |
+| 234 | README Repository layout lists `tools.py` + `py.typed`; two-way tree-vs-disk guard (iter-149 A3; re-pitch of #93) | Low | Low | QUEUED |
 
 ## Done ledger
 
@@ -336,3 +339,4 @@ _Spent DONE roadmap rows are archived verbatim in `PRODUCT_ARCHIVE.md`._
 - iter 146 — `extract --file a.txt b.txt` emits one JSONL row per file (`id` = path), not last-wins (#224)
 - iter 147 — Wrong amount on a decimal-comma invoice grounds in linear time, not quadratic (#227)
 - iter 148 — README null contract names `invoice_number` (null or omitted) too; behaviour-derived guard (#210)
+- iter 149 — Month-name dates `15-Mar-2024`, `March 15th, 2024`, `Mar. 15, 2024` ground `invoice_date` (#216)

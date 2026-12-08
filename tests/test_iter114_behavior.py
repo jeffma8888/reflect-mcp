@@ -45,7 +45,7 @@ SRC = "Total: 108.50\n"
 PREFIX = "Error: --data failed InvoiceData validation"
 
 # Pinned literals (fixed values, not git baselines -> ship-safe, H1).
-GOLDEN_SHA256 = "13bc9b592b41848e91cc98cffca23ab7358441c366df8b1e265701b06ce2d1d5"
+GOLDEN_SHA256 = "a89576375b267f85b2d7bde9bc70cfd910765b789cad15ddfe2eadf109c446fa"
 # Same literal + hashing recipe as iter-112's HEAD pin: schema dict unchanged.
 PRE_MODEL_JSON_SCHEMA_SHA256 = "e25030a2013c33f5d110fc25f638957abfa3ff8de56abb9e3d73eaae9eb12d3e"
 
@@ -481,8 +481,8 @@ def test_eb12_eval_unchanged():
     assert r.returncode == 0, r.stdout[-2000:] + r.stderr[-2000:]
     lines = r.stdout.splitlines()
     for line in (
-        "examples          : 14",
-        "field accuracy    : 90.8%  (89/98)",
+        "examples          : 15",
+        "field accuracy    : 91.4%  (96/105)",
         "silent-wrong      : 0",
     ):
         assert line in lines, (line, r.stdout[-2000:])

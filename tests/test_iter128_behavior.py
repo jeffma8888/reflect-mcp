@@ -57,7 +57,7 @@ PROVIDERS = (
 
 # sha256 of `make eval` stdout on the pre-change tree (golden set unchanged
 # since iter 125, which pinned the same fingerprint; 91.2% field accuracy).
-HEAD_EVAL_STDOUT_SHA256 = "6e69f86b807b8c8a271f347f662e7ab0869e4ea7d47a10b552269547f1caa9c3"
+HEAD_EVAL_STDOUT_SHA256 = "9de8541d9bc29a73290cae92d25ce23b8d0a1702b780d54f469543d717047e68"
 
 
 def _hermetic_env(*pairs: tuple[str, str] | None) -> dict[str, str]:
@@ -330,7 +330,7 @@ def test_eb11_make_eval_stdout_identical_and_threshold_exit():
         timeout=300,
     )
     assert proc.returncode == 0, proc.stdout[-2000:] + proc.stderr[-2000:]
-    assert "PASS: field accuracy 90.8% >= required 90.0%" in proc.stdout
+    assert "PASS: field accuracy 91.4% >= required 90.0%" in proc.stdout
     assert hashlib.sha256(proc.stdout.encode()).hexdigest() == HEAD_EVAL_STDOUT_SHA256
 
 

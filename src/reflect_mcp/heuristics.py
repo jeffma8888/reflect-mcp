@@ -104,23 +104,23 @@ _MONTH_RE = _lookahead(_MONTH_NAMES) + "(?:" + "|".join(_MONTH_BRANCHES) + ")"
 # any token `_MONTH_RE` matches ("APRİL", "ſep") reads back; a `lower()` dict key can't.
 _MONTH_READERS = tuple(re.compile(b, re.IGNORECASE) for b in _MONTH_BRANCHES)
 
-# Supported written date forms. Digit-boundary lookarounds stop a date token
-# from matching inside a longer digit run (e.g. "12026-03-145"). Only the newly
-# admitted numeric shapes (a dash separator or a 2-digit year) also refuse a
-# word+separator prefix or separator+digit tail ("INV-15-03-24"); group 1 marks the
-# legacy 4-digit slash/dot shape, which keeps its old matching so unspaced ranges
-# ("25/03/2024-31/03/2024") and "INV/15/03/2024" still read as dates.
+# Supported written date forms. Digit lookarounds stop a token matching inside a longer
+# digit run ("12026-03-145"). Only the newly admitted numeric shapes (a dash or a 2-digit
+# year) also refuse a word+separator prefix or separator+digit tail ("INV-15-03-24");
+# group 1 marks the legacy 4-digit slash/dot shape, kept as it was so unspaced ranges
+# ("25/03/2024-31/03/2024") and "INV/15/03/2024" still read. Month names may add "15th",
+# "of", "Mar.", a comma or one repeated -/ ("15-Mar-2024"); a 2-digit year there never reads.
 _ISO_DATE_RE = re.compile(r"(?<!\d)(\d{4})-(\d{2})-(\d{2})(?!\d)")
 _NUMERIC_DATE_RE = re.compile(
     r"(?<!\d)(?:(?=\d{1,2}([/.])\d{1,2}\1\d{4}(?!\d))|(?<!\w[/.-]))"
     r"(\d{1,2})([/.-])(\d{1,2})\3(\d{4}(?!\d)(?(1)|(?![/.-]\d))|\d{2}(?!\d)(?![/.-]\d))"
 )
 _MONTH_FIRST_RE = re.compile(
-    rf"(?<![a-z])({_MONTH_RE})\s+(\d{{1,2}}),?\s+(\d{{4}})(?!\d)", re.IGNORECASE
+    rf"(?<![a-z])({_MONTH_RE})\.?\s+(\d{{1,2}})(?:st|nd|rd|th)?,?\s+(\d{{4}})(?!\d)", re.IGNORECASE
 )
-_DAY_FIRST_RE = re.compile(
-    rf"(?<!\d)(\d{{1,2}})\s+({_MONTH_RE})\s+(\d{{4}})(?!\d)", re.IGNORECASE
-)
+_DAY_FIRST_RE = re.compile(  # group 2 = separator: no mixed "15-Mar/2024", no "INV-15-Mar"
+    rf"(?<!\d)(?<!\w[/.-])(\d{{1,2}})(?:st|nd|rd|th)?(?:\s+of)?(\s+|[-/])({_MONTH_RE})\.?"
+    rf"(?:,?\s+|(?<=\w)\2)(\d{{4}})(?!\d)", re.IGNORECASE)
 _DATE_PATTERNS = (_ISO_DATE_RE, _NUMERIC_DATE_RE, _MONTH_FIRST_RE, _DAY_FIRST_RE)
 
 # Amount-role labels, English plus French/German (a locale-blind label list would
@@ -468,7 +468,7 @@ def _date_readings(match: re.Match[str]) -> set[tuple[int, int, int]]:
     if match.re is _MONTH_FIRST_RE:
         mon, d, y = match.group(1, 2, 3)
     elif match.re is _DAY_FIRST_RE:
-        d, mon, y = match.group(1, 2, 3)
+        d, mon, y = match.group(1, 3, 4)
     else:  # a new pattern was added without a reader here
         raise AssertionError(f"unhandled date pattern: {match.re.pattern}")
     return {(int(y), _month_number(mon), int(d))}

@@ -45,7 +45,7 @@ CLI_PREFIX = "Error: --data failed InvoiceData validation: "
 # minus trace_id, sort_keys=True), heuristics-only, captured on the HEAD export.
 HEAD_EB1_SHA256 = "94c7d30fdc2f61c95454ee54c4c7dc2c156ef11a4c4a8fcd235cfb376b7792a6"
 # sha1 of `eval/run_eval.py` stdout on the HEAD export (golden set unchanged).
-HEAD_EVAL_STDOUT_SHA1 = "ef169dc67563fa5132c0c69533dd55825b275235"
+HEAD_EVAL_STDOUT_SHA1 = "7c62175d5beb49d9f7bdaf43eda67b3cd4b3e8be"  # re-pinned iter 149 (inv-015)
 
 REJECTED = {
     "typo": TYPO,
@@ -397,5 +397,5 @@ def test_eb12_eval_exits_zero_with_head_identical_stdout():
         env=_hermetic_env(),
     )
     assert proc.returncode == 0, proc.stdout[-2000:] + proc.stderr[-2000:]
-    assert "90.8%" in proc.stdout
+    assert "91.4%" in proc.stdout  # iter 149: inv-015
     assert hashlib.sha1(proc.stdout.encode()).hexdigest() == HEAD_EVAL_STDOUT_SHA1

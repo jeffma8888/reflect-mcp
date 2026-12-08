@@ -1,6 +1,16 @@
 # Foundry directions
 
 foundry directions -- reflect-mcp
+  iter-149
+    lenses: new-capability
+    - Candidate A1 -- The MCP `extract`/`validate` descriptions stop saying null means absent: a flagged field can carry `value: null` because the source labels a value the extraction left out
+    - Candidate A2 -- gate.py's docstring and line-139 comment state the real flag rule (a committed field below threshold, or a null one any heuristic gave a reason, not only an omission check)
+    - Candidate A3 -- README's Repository layout and §7 name `tools.py` (where both MCP tools, `ToolResult` and the env floor live) and `py.typed`, two-way pinned to `src/reflect_mcp/`
+    - Candidate B1 -- An explicit null `invoice_number` beside one line-start invoice-number label (`Invoice No: INV-1001`) is flagged as an omission, as `total` (iter 90) and `invoice_date` (iter 143) already are (roadmap #222)
+    - Candidate B2 -- Month-name dates with a separator, ordinal, `of` or abbreviation dot (`15-Mar-2024`, `15/Mar/2024`, `March 15th, 2024`, `Mar. 15, 2024`, `15th of March, 2024`, `15 March, 2024`) ground `invoice_date` instead of a false "not found in source text" (roadmap #216)
+    - Candidate B3 -- `--batch --summary PATH` writes one JSON object `{lines, ok, needs_review, error, flagged_fields: {field: count}, exit}` so a CI gate can tell "1 of 500 needs review" from "500 of 500" without jq (roadmap #47)
+    winner: B2
+    ship: pending (not yet decided)
   iter-148
     lenses: performance-and-throughput
     - Candidate A1 -- Multi-file `extract --file a b ... --batch-concurrency N` overlaps the per-file paid calls on the existing batch thread pool (roadmap #228)
@@ -10,7 +20,7 @@ foundry directions -- reflect-mcp
     - Candidate B2: README's multi-file paragraph lists every refusal the iter-146 `extract --file a b` path enforces, each one executed by a test
     - Candidate B3: The MCP `outputSchema` says a `flagged_fields` entry can carry `value: null` and what `reason` holds, so a host agent stops assuming a flag always has a value
     winner: B1
-    ship: pending (not yet decided)
+    ship: PUSHED 57cec4b
   iter-147
     lenses: simplification-and-deletion, performance-and-throughput
     - Candidate A1 -- One date-label walk in heuristics: `_date_role_labels` and `_labelled_invoice_date` share one `_labelled_date_tokens(line)` generator (roadmap #225, heuristics.py 690 → 680)
@@ -1100,4 +1110,4 @@ foundry directions -- reflect-mcp
     - Candidate B3 -- Eval as a console-script verb: `reflect-mcp eval`
     winner: B1
     ship: PUSHED 78ab8ff
-110 scouted iterations
+111 scouted iterations

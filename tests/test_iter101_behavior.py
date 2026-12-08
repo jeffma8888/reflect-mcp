@@ -299,7 +299,7 @@ def test_eb7_make_eval_unchanged_and_readme_block_matches():
     assert r.returncode == 0, r.stdout[-2000:]
     out = r.stdout.splitlines()
     for line in (
-        "field accuracy    : 90.8%  (89/98)",
+        "field accuracy    : 91.4%  (96/105)",
         "catch rate        : 100.0%  (9/9)",
         "silent-wrong      : 0",
         "false alarms      : 0",

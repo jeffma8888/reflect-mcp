@@ -274,4 +274,4 @@ def test_eb11_eval_rc0_score_unchanged(tmp_path):
                        capture_output=True, text=True, env=_env(), cwd=str(REPO),
                        timeout=300)
     assert r.returncode == 0, r.stdout[-2000:] + r.stderr[-2000:]
-    assert "90.8%" in r.stdout
+    assert "91.4%" in r.stdout  # iter 149: inv-015

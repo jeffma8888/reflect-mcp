@@ -41,7 +41,7 @@ HEAD_DIFF_SHA256 = "ce347a04d57102f04f59bffc8ec09c0406400936a39d752d37994e4df140
 HEAD_DIFF_NONES = 8096
 DIFF_CASES = 12000
 # sha1 of `eval/run_eval.py` stdout (stderr excluded) on a HEAD export.
-HEAD_EVAL_STDOUT_SHA1 = "ef169dc67563fa5132c0c69533dd55825b275235"
+HEAD_EVAL_STDOUT_SHA1 = "7c62175d5beb49d9f7bdaf43eda67b3cd4b3e8be"  # re-pinned iter 149 (inv-015)
 
 
 def _span_texts(text, rep, field):

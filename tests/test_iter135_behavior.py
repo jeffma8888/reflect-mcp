@@ -40,7 +40,7 @@ REPO = Path(__file__).resolve().parents[1]
 
 # sha1 of `eval/run_eval.py` stdout measured on a HEAD export (same literal as
 # the iter-129/131/134 pins; golden set unchanged) -- fixed literal (H1).
-HEAD_EVAL_STDOUT_SHA1 = "ef169dc67563fa5132c0c69533dd55825b275235"
+HEAD_EVAL_STDOUT_SHA1 = "7c62175d5beb49d9f7bdaf43eda67b3cd4b3e8be"  # re-pinned iter 149 (inv-015)
 
 GOOD = {
     "vendor_name": "Acme Ltd",

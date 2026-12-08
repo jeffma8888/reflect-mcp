@@ -64,10 +64,10 @@ EB1_EXPECTED = {
 # iter 83: re-pinned for the 11th golden row (inv-011); iter 84: 12th (inv-012, clean).
 # iter 89: 13th (inv-013, a caught null total).
 EVAL_LINES = (
-    "examples          : 14",
-    "field accuracy    : 90.8%  (89/98)",
-    "exact-match acc   : 35.7%  (5/14)",
-    "needs-review rate : 64.3%  (9/14)",
+    "examples          : 15",
+    "field accuracy    : 91.4%  (96/105)",
+    "exact-match acc   : 40.0%  (6/15)",
+    "needs-review rate : 60.0%  (9/15)",
     "catch rate        : 100.0%  (9/9)",
     "silent-wrong      : 0",
     "false alarms      : 0",
@@ -298,7 +298,8 @@ def test_eb5_existing_golden_rows_identical_to_head():
     # iter 84: so does inv-012, whose "APRİL" date crashes this HEAD's month reader.
     # iter 89: inv-013's null total is caught by the newer omitted-total check, so it is excluded too.
     # iter 143: inv-014's null invoice date is caught by the omitted invoice date check, so it is excluded too.
-    rows = [r for r in _rows() if r["id"] not in ("inv-010", "inv-011", "inv-012", "inv-013", "inv-014")]
+    # iter 149: inv-015's "March 15th, 2026" postdates this base's month-name reader, so it is excluded too.
+    rows = [r for r in _rows() if r["id"] not in ("inv-010", "inv-011", "inv-012", "inv-013", "inv-014", "inv-015")]
     assert len(rows) == 9
     for row in rows:
         for data in (row["expected"], json.loads(replay[row["id"]]["generator_raw"])):
@@ -316,7 +317,7 @@ def test_eb5_heuristics_only_lower():
 # ---------------------------------------------------------------- EB6
 def test_eb6_inv010_golden_row():
     rows = _rows()
-    assert len(rows) == 14  # iter 83: inv-011 appended after inv-010; iter 84: inv-012; iter 89: inv-013; iter 143: inv-014
+    assert len(rows) == 15  # iter 83: inv-011 appended after inv-010; iter 84: inv-012; iter 89: inv-013; iter 143: inv-014; iter 149: inv-015
     row = rows[9]
     assert row["id"] == "inv-010"
     assert row["text"] == EB1_TEXT
@@ -429,7 +430,7 @@ def test_eb10_readme_eval_block_byte_equal_and_inv010_sentence():
     readme = README.read_text()
     out = _run_eval(REPO).stdout.strip("\n")
     assert out in readme
-    idx = readme.index("examples          : 14")  # iter 83, iter 84, iter 89
+    idx = readme.index("examples          : 15")  # iter 83, iter 84, iter 89
     intro = readme[:idx].rsplit("Offline run", 1)[1]
     assert "inv-010" in intro and "identifier-role grounding" in intro
     assert "PO number" in intro

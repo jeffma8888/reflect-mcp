@@ -530,7 +530,7 @@ def _dump(r) -> dict:
 
 def test_eb9_golden_salvage_equals_plain_replay_data():
     gold, rep = _golden()
-    assert len(gold) == 14  # iter 143: inv-014
+    assert len(gold) == 15  # iter 143: inv-014; iter 149: inv-015
     for row in gold:
         e = rep[row["id"]]
         plain = _pipe(ScriptedLLMClient([e["generator_raw"]]),
@@ -565,7 +565,7 @@ def test_eb10_make_eval_unchanged():
     assert r.returncode == 0, r.stdout[-2000:]
     lines = r.stdout.splitlines()
     for line in (
-        "field accuracy    : 90.8%  (89/98)",
+        "field accuracy    : 91.4%  (96/105)",
         "silent-wrong      : 0",
         "catch rate        : 100.0%  (9/9)",
     ):
@@ -573,8 +573,8 @@ def test_eb10_make_eval_unchanged():
 
 
 @pytest.mark.parametrize("path,sha", [
-    (GOLDEN, "13bc9b592b41848e91cc98cffca23ab7358441c366df8b1e265701b06ce2d1d5"),
-    (REPLAY, "cb3fb295de54493aa4d7e692737fb8ab2bc73b01591e6e837bc0b516d7fc13c8"),
+    (GOLDEN, "a89576375b267f85b2d7bde9bc70cfd910765b789cad15ddfe2eadf109c446fa"),
+    (REPLAY, "a6f777afc476e8e4d59403f2af3b1a192b33f57a646bc3ac9e169491f4291404"),
 ])
 def test_eb10_golden_files_byte_identical(path, sha):
     assert hashlib.sha256(path.read_bytes()).hexdigest() == sha

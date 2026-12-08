@@ -63,6 +63,17 @@ _O_MONTH_FIRST_RE = re.compile(
 _O_DAY_FIRST_RE = re.compile(
     rf"(?<!\d)(\d{{1,2}})\s+({_MONTH_RE_ORACLE})\s+(\d{{4}})(?!\d)", re.IGNORECASE
 )
+# iter 149: the shipped day-first pattern gained a separator group (day, sep, month,
+# year), so the reader takes groups 1, 3, 4. Same oracle match set, groups re-laid out
+# so it can stand in for the shipped pattern in EB4's differential.
+_O_DAY_FIRST_RE_SEP = re.compile(
+    rf"(?<!\d)(\d{{1,2}})(\s+)({_MONTH_RE_ORACLE})\s+(\d{{4}})(?!\d)", re.IGNORECASE
+)
+
+
+def _dmy(matches):
+    """(span, (day, month, year)) of shipped day-first matches (iter 149 group layout)."""
+    return [(span, (g[0], g[2], g[3])) for span, g in matches]
 _O_ROLE_LABELS = {
     "subtotal": r"sub-?total|sub total|net",
     "tax": r"tax|vat|gst",
@@ -123,7 +134,7 @@ class TestEB1MonthIdentity:
     def test_day_first_identity(self):
         corpus = _month_corpus()
         want = _sg(_O_DAY_FIRST_RE, corpus)
-        got = _sg(_h()._DAY_FIRST_RE, corpus)
+        got = _dmy(_sg(_h()._DAY_FIRST_RE, corpus))  # iter 149: separator group dropped
         assert want
         assert got == want
 
@@ -133,7 +144,7 @@ class TestEB1MonthIdentity:
         seen = set()
         for _, groups in _sg(h._MONTH_FIRST_RE, corpus):
             seen.add(_O_MONTHS[groups[0].lower()])
-        for _, groups in _sg(h._DAY_FIRST_RE, corpus):
+        for _, groups in _dmy(_sg(h._DAY_FIRST_RE, corpus)):  # iter 149: (day, month, year)
             seen.add(_O_MONTHS[groups[1].lower()])
         assert seen == set(range(1, 13))
 
@@ -304,10 +315,10 @@ def _reports(h, docs):
 
 def _patch_oracle(monkeypatch, h):
     monkeypatch.setattr(h, "_MONTH_FIRST_RE", _O_MONTH_FIRST_RE)
-    monkeypatch.setattr(h, "_DAY_FIRST_RE", _O_DAY_FIRST_RE)
+    monkeypatch.setattr(h, "_DAY_FIRST_RE", _O_DAY_FIRST_RE_SEP)  # iter 149 group layout
     monkeypatch.setattr(
         h, "_DATE_PATTERNS",
-        (h._ISO_DATE_RE, h._NUMERIC_DATE_RE, _O_MONTH_FIRST_RE, _O_DAY_FIRST_RE),
+        (h._ISO_DATE_RE, h._NUMERIC_DATE_RE, _O_MONTH_FIRST_RE, _O_DAY_FIRST_RE_SEP),
     )
     monkeypatch.setattr(h, "_LABELLED_AMOUNT_RES", dict(_O_LABELLED_AMOUNT_RES))
 
@@ -391,7 +402,7 @@ class TestEB6Eval:
         r = subprocess.run(["make", "eval"], cwd=REPO, capture_output=True, text=True,
                            timeout=300)
         assert r.returncode == 0, r.stdout + r.stderr
-        assert "field accuracy    : 90.8%  (89/98)" in r.stdout  # iter 83: inv-011; iter 84: inv-012; iter 89: inv-013
+        assert "field accuracy    : 91.4%  (96/105)" in r.stdout  # iter 83: inv-011; iter 84: inv-012; iter 89: inv-013
         assert "silent-wrong      : 0" in r.stdout
 
 

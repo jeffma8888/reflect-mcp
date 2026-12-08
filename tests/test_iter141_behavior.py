@@ -34,10 +34,10 @@ HEUR = REPO / "src" / "reflect_mcp" / "heuristics.py"
 # sha256 of _differential_dump() (factors, reason_for per field, provenance
 # spans, provenance key order over golden + extra texts x 40 seeded mixes),
 # measured on a HEAD export before the src edit -- fixed literal (H1).
-HEAD_DIFF_SHA256 = "734f844e11f8af8140aa8bb5963b56d646047c24956a01316eb9aa8a572bae1e"  # iter 143: 71 null-date cases gain the omitted invoice date reason
-HEAD_DIFF_CASES = 738  # iter 143: inv-014 adds 41 golden-derived cases
+HEAD_DIFF_SHA256 = "84b9d3007e34a1eb9ad9df6653c8dc056c989a2a369dcbbe1d03080ee4ed7a79"  # iter 143: 71 null-date cases gain the omitted invoice date reason; iter 149: inv-015 (only its 41 cases differ from HEAD src)
+HEAD_DIFF_CASES = 779  # iter 143: inv-014 adds 41 golden-derived cases; iter 149: inv-015 41 more
 # sha1 of `eval/run_eval.py` stdout (stderr excluded) on a HEAD export.
-HEAD_EVAL_STDOUT_SHA1 = "ef169dc67563fa5132c0c69533dd55825b275235"
+HEAD_EVAL_STDOUT_SHA1 = "7c62175d5beb49d9f7bdaf43eda67b3cd4b3e8be"  # re-pinned iter 149 (inv-015)
 
 
 @pytest.fixture(autouse=True)

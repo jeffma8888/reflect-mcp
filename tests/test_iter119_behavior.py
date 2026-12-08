@@ -36,8 +36,8 @@ AMOUNTS = ("subtotal", "tax", "total")
 
 # Fixed literals (not git baselines -> ship-safe, H1). Same golden literal as
 # the iter-114 pin: the dataset is untouched by this iteration.
-GOLDEN_SHA256 = "13bc9b592b41848e91cc98cffca23ab7358441c366df8b1e265701b06ce2d1d5"
-REPLAY_SHA256 = "cb3fb295de54493aa4d7e692737fb8ab2bc73b01591e6e837bc0b516d7fc13c8"
+GOLDEN_SHA256 = "a89576375b267f85b2d7bde9bc70cfd910765b789cad15ddfe2eadf109c446fa"
+REPLAY_SHA256 = "a6f777afc476e8e4d59403f2af3b1a192b33f57a646bc3ac9e169491f4291404"
 
 BASE = {
     "vendor_name": "ACME CORP",
@@ -278,7 +278,7 @@ def test_eb8_not_a_sign_positive_extraction_ok(case):
 
 def _golden_rows() -> list[dict]:
     rows = [json.loads(line) for line in GOLDEN.read_text(encoding="utf-8").splitlines() if line.strip()]
-    assert len(rows) == 14, len(rows)  # iter 143 added inv-014
+    assert len(rows) == 15, len(rows)  # iter 143 added inv-014; iter 149 inv-015
     return rows
 
 
@@ -409,5 +409,5 @@ def test_eb12_eval_readout_unchanged():
                        timeout=300)
     assert r.returncode == 0, r.stdout[-2000:] + r.stderr[-2000:]
     lines = r.stdout.splitlines()
-    assert "field accuracy    : 90.8%  (89/98)" in lines, r.stdout
+    assert "field accuracy    : 91.4%  (96/105)" in lines, r.stdout
     assert "silent-wrong      : 0" in lines, r.stdout

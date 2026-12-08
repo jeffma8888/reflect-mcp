@@ -110,7 +110,7 @@ def _golden_rows() -> list[dict]:
 
 def test_eb2_golden_has_13_rows_with_inv011_source():
     rows = _golden_rows()
-    assert len(rows) == 14  # iter 143: inv-014
+    assert len(rows) == 15  # iter 143: inv-014; iter 149: inv-015
     inv011 = [r for r in rows if r["id"] == "inv-011"]
     assert len(inv011) == 1
     assert inv011[0]["text"] == S11
@@ -227,7 +227,7 @@ def test_eb7_make_eval_unchanged_and_readme_block_matches():
     assert r.returncode == 0, r.stdout[-2000:]
     out = r.stdout
     for line in (
-        "field accuracy    : 90.8%  (89/98)",
+        "field accuracy    : 91.4%  (96/105)",
         "catch rate        : 100.0%  (9/9)",
         "silent-wrong      : 0",
         "false alarms      : 0",
