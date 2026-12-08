@@ -303,16 +303,16 @@ def _amount_value(raw: str) -> float:
 def _find_number_span(value: float, text: str) -> ProvenanceSpan | None:
     """Find the first numeric token in *text* whose value matches.
 
-    Decimal-comma tokens are tried first and their dot-fragments are skipped, so
-    "1.234,03" grounds 1234.03 and never the misread 1.234.
-    """
+    Decimal-comma tokens go first and their dot-fragments are skipped, so "1.234,03"
+    grounds 1234.03, never the misread 1.234 (a position set keeps the skip O(1))."""
     comma = list(_DECIMAL_COMMA_RE.finditer(text))
+    covered = {i for c in comma for i in range(c.start(), c.end())}
     for m in comma:
         signed = _sign(text, m.start(), m.end()) * _amount_value(m.group())
         if abs(signed - value) < 0.005:
             return ProvenanceSpan(start=m.start(), end=m.end())
     for m in re.finditer(r"\d[\d,]*\.?\d*", text):
-        if any(c.start() <= m.start() < c.end() for c in comma):
+        if m.start() in covered:
             continue  # a piece of "1.234,03" is not the number 1.234
         signed = _sign(text, m.start(), m.end()) * float(m.group().replace(",", ""))
         if abs(signed - value) < 0.005:

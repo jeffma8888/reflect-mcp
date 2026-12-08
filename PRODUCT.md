@@ -217,6 +217,8 @@ tool surface, small deps, MIT, publication-safe.
 | 224 | `extract --file a.txt b.txt` (glob/repeated `--file`) runs one batch row per file, `"id"` = path; validate/`--batch` + several paths exit 2, not last-wins (iter-146 A1) | High | Low | DONE (iter 146) |
 | 225 | One `_labelled_date_tokens(line)` walk shared by `_date_role_labels` + `_labelled_invoice_date` (iter-146 C2; −10 lines, 180k-case differential 0 diffs) | Low | Low | QUEUED |
 | 226 | `_read_text` refuses blank input once; both verbs `return 0 if ok else 1` (iter-146 C1; cli.py −9, 8 line-pin re-pins; pair with #76) | Low | Low | QUEUED |
+| 227 | `_find_number_span` skips EU-token fragments via a precomputed position set: a wrong amount on a decimal-comma doc is linear, not quadratic (iter-147 B1) | Med | Low | DONE (iter 147) |
+| 228 | Multi-file `extract --file a b --batch-concurrency N` reuses the batch thread pool (iter-147 B2; 8 files 4.1 s → 1.0 s at N=4; 2 EB6 re-pins) | Med | Low | QUEUED |
 
 ## Done ledger
 
@@ -329,3 +331,4 @@ _Spent DONE roadmap rows are archived verbatim in `PRODUCT_ARCHIVE.md`._
 - iter 144 — Closed stdin (fd 0) exits 2 with one `Error:` line in both verbs, not a traceback rc 1 (#218)
 - iter 145 — `--batch` blank or non-string `text` is an error row with 0 model calls, not a paid `ok` (#25)
 - iter 146 — `extract --file a.txt b.txt` emits one JSONL row per file (`id` = path), not last-wins (#224)
+- iter 147 — Wrong amount on a decimal-comma invoice grounds in linear time, not quadratic (#227)

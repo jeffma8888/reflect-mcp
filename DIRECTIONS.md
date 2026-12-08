@@ -1,6 +1,16 @@
 # Foundry directions
 
 foundry directions -- reflect-mcp
+  iter-147
+    lenses: simplification-and-deletion, performance-and-throughput
+    - Candidate A1 -- One date-label walk in heuristics: `_date_role_labels` and `_labelled_invoice_date` share one `_labelled_date_tokens(line)` generator (roadmap #225, heuristics.py 690 → 680)
+    - Candidate A2 -- One single-document read in cli.py: `_read_text` refuses blank input once and both verbs end in `return 0 if ok else 1` (roadmap #226, cli.py 304 → 295)
+    - Candidate A3 -- One cli.py size budget: a single `cli.py <= N` cap replaces the 8 cli.py line-count *equality* pins and the test-about-test pins that check them (roadmap #76; re-pitch of iter-146 C3 with a measured tax)
+    - Candidate B1 -- Amount grounding stops being quadratic on decimal-comma documents: a wrong `total` on a 175 KB EU-format invoice takes 124 ms in the heuristics instead of 2.1 s (`_find_number_span`, heuristics.py +1 line)
+    - Candidate B2 -- `extract --file a.txt b.txt … --batch-concurrency N` runs a folder of invoices concurrently: 8 files take 1.04 s instead of 4.11 s at N=4 (the iter-146 multi-file path is serial-only today)
+    - Candidate B3 -- A document repeated within one run is paid for once: `extract --file a.txt a.txt copy.txt b.txt` takes 4 paid calls instead of 8 (roadmap #162, re-pitch: iter 146 added duplicate *paths*)
+    winner: B1
+    ship: pending (not yet decided)
   iter-146
     lenses: unknown
     - Candidate A1 -- `extract --file a.txt b.txt …` (or a shell glob) runs each file as one batch row with `"id": "<path>"`, so a folder of invoices becomes a corpus run with no hand-built JSONL; and a second `--file` stops being silently dropped
@@ -10,7 +20,7 @@ foundry directions -- reflect-mcp
     - Candidate C2 -- One date-label walk in heuristics: `_date_role_labels` and iter 143's `_labelled_invoice_date` share a `_labelled_date_tokens(line)` generator instead of two copies of the same sort + "label = text since the previous token" loop (heuristics.py 690 → 680)
     - Candidate C3 -- One source-size budget: a single test with a `cli.py <= 281` cap replaces the 8 cli.py line-count equality pins and the test-about-test pins that check the other pins' comments (roadmap #76)
     winner: A1
-    ship: pending (not yet decided)
+    ship: PUSHED cb88c5e
   iter-145
     lenses: unknown
     - Candidate A1 -- fd 0 open but unreadable (`0>FILE`, write-only) exits 2 with one `Error:` line in extract, validate, `--batch` and `--data -`, not an EBADF traceback and rc 1 (= needs_review) (roadmap #219)
@@ -1080,4 +1090,4 @@ foundry directions -- reflect-mcp
     - Candidate B3 -- Eval as a console-script verb: `reflect-mcp eval`
     winner: B1
     ship: PUSHED 78ab8ff
-108 scouted iterations
+109 scouted iterations
