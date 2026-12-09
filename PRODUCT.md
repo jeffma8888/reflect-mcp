@@ -225,6 +225,9 @@ tool surface, small deps, MIT, publication-safe.
 | 232 | MCP `extract`/`validate` descriptions + `ToolResult.flagged_fields` say a flag can carry `value: null` (source labels a value the extraction left null), not "nulls for absent fields" (iter-149 A1; 3 description byte re-pins) | Med | Low | QUEUED |
 | 233 | gate.py docstring + :139 comment state the real null-flag rule (any heuristic reason, not only omission checks); in place under the 185-line cap (iter-149 A2; 0 pins) | Low | Low | QUEUED |
 | 234 | README Repository layout lists `tools.py` + `py.typed`; two-way tree-vs-disk guard (iter-149 A3; re-pitch of #93) | Low | Low | QUEUED |
+| 235 | OPERATOR pin: legacy `15 March 2024` reads after a glued prefix (`Date-15 March 2024`, `Fri-15 March 2024`); guard binds only before `-`/`/` (iter-150 A1) | High | Low | DONE (iter 150) |
+| 236 | Month-name dash shape refuses a `-NNN` tail like the numeric one (`Ref: 15-Mar-2024-003` stops grounding); fuzz the null arm first (iter-150 B2) | Med | Low | QUEUED |
+| 237 | Document-count check skips glued field labels (`Invoice date-15`, `Invoice total-10`) as invoice numbers: no false alarm on a correct `invoice_number` (iter-150 B3) | Med | Low | QUEUED |
 
 ## Done ledger
 
@@ -340,3 +343,4 @@ _Spent DONE roadmap rows are archived verbatim in `PRODUCT_ARCHIVE.md`._
 - iter 147 — Wrong amount on a decimal-comma invoice grounds in linear time, not quadratic (#227)
 - iter 148 — README null contract names `invoice_number` (null or omitted) too; behaviour-derived guard (#210)
 - iter 149 — Month-name dates `15-Mar-2024`, `March 15th, 2024`, `Mar. 15, 2024` ground `invoice_date` (#216)
+- iter 150 — Legacy `15 March 2024` after a glued prefix (`Date-15 March 2024`) grounds again: no silent null (#235)

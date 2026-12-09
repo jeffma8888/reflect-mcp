@@ -1,6 +1,16 @@
 # Foundry directions
 
 foundry directions -- reflect-mcp
+  iter-150
+    lenses: unknown
+    - Candidate A1 -- OPERATOR PIN: the legacy `15 March 2024` shape reads again after a glued prefix (`Date-15 March 2024`, `Invoice date: Fri-15 March 2024`)
+    - Candidate B1 -- An explicit null `subtotal` or `tax` beside a labelled amount is flagged as an omission, as a null `total` has been since iter 90 (roadmap #78)
+    - Candidate B2 -- A `€` or `£` printed on an amount grounds `currency` EUR/GBP, so a correct currency on a symbol-only invoice stops false-alarming (roadmap #56)
+    - Candidate B1 -- OPERATOR PIN: the legacy `15 March 2024` shape reads again after a glued prefix (`Date-15 March 2024`, `Invoice date: Fri-15 March 2024`)
+    - Candidate B2 -- The month-name dash shape refuses a `-NNN` tail as the numeric dash shape does, so `Ref: 15-Mar-2024-003` stops grounding a 2024-03-15 date
+    - Candidate B3 -- The document-count check stops reading a glued field label (`Invoice date-15 March 2024`, `Invoice total-10.00`, `Invoice due-30 days`) as a second invoice number
+    winner: A1
+    ship: pending (not yet decided)
   iter-149
     lenses: new-capability
     - Candidate A1 -- The MCP `extract`/`validate` descriptions stop saying null means absent: a flagged field can carry `value: null` because the source labels a value the extraction left out
@@ -10,7 +20,7 @@ foundry directions -- reflect-mcp
     - Candidate B2 -- Month-name dates with a separator, ordinal, `of` or abbreviation dot (`15-Mar-2024`, `15/Mar/2024`, `March 15th, 2024`, `Mar. 15, 2024`, `15th of March, 2024`, `15 March, 2024`) ground `invoice_date` instead of a false "not found in source text" (roadmap #216)
     - Candidate B3 -- `--batch --summary PATH` writes one JSON object `{lines, ok, needs_review, error, flagged_fields: {field: count}, exit}` so a CI gate can tell "1 of 500 needs review" from "500 of 500" without jq (roadmap #47)
     winner: B2
-    ship: pending (not yet decided)
+    ship: PUSHED 67d85b2
   iter-148
     lenses: performance-and-throughput
     - Candidate A1 -- Multi-file `extract --file a b ... --batch-concurrency N` overlaps the per-file paid calls on the existing batch thread pool (roadmap #228)
@@ -1110,4 +1120,4 @@ foundry directions -- reflect-mcp
     - Candidate B3 -- Eval as a console-script verb: `reflect-mcp eval`
     winner: B1
     ship: PUSHED 78ab8ff
-111 scouted iterations
+112 scouted iterations

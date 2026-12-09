@@ -119,7 +119,7 @@ _MONTH_FIRST_RE = re.compile(
     rf"(?<![a-z])({_MONTH_RE})\.?\s+(\d{{1,2}})(?:st|nd|rd|th)?,?\s+(\d{{4}})(?!\d)", re.IGNORECASE
 )
 _DAY_FIRST_RE = re.compile(  # group 2 = separator: no mixed "15-Mar/2024", no "INV-15-Mar"
-    rf"(?<!\d)(?<!\w[/.-])(\d{{1,2}})(?:st|nd|rd|th)?(?:\s+of)?(\s+|[-/])({_MONTH_RE})\.?"
+    rf"(?<!\d)(?:(?<!\w[/.-])|(?=\d+[a-z]*\s))(\d{{1,2}})(?:st|nd|rd|th)?(?:\s+of)?(\s+|[-/])({_MONTH_RE})\.?"
     rf"(?:,?\s+|(?<=\w)\2)(\d{{4}})(?!\d)", re.IGNORECASE)
 _DATE_PATTERNS = (_ISO_DATE_RE, _NUMERIC_DATE_RE, _MONTH_FIRST_RE, _DAY_FIRST_RE)
 
