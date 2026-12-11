@@ -6,7 +6,7 @@ first balanced `{...}` object out of the text. If that object is not valid JSON
 (prose such as "I used the {field: value} format"), each later *top-level*
 balanced `{...}` is tried in turn, so a temperature-0 model that repeats the
 same preamble does not burn a paid retry; we never descend into an object, so a
-truncated reply still fails loudly instead of yielding a nested fragment.
+truncated reply still fails loudly (no nested fragment); `[{...}]` and `{...,}` parse on call 1.
 
 The shared retry loop (`complete_parsed`) appends the previous attempt's
 rejection reason (at most 300 chars) to the retry's user prompt: a model that
@@ -30,8 +30,8 @@ from reflect_mcp.providers import LLMClient
 T = TypeVar("T")
 
 _RETRY_DELAY_SECONDS = 0.5
-# A comma after a value and before `}`/`]`; the string branch keeps `",}"` inside a value verbatim.
-_TRAILING_COMMA_RE = re.compile(r'("(?:\\.|[^"\\])*")|(?<=[\w"\]}.])\s*,\s*([}\]])')
+# Comma before `}`/`]`; strings kept verbatim, closing quote optional so an unterminated one is consumed once (linear).
+_TRAILING_COMMA_RE = re.compile(r'("(?:\\.|[^"\\])*"?)|(?<=[\w"\]}.])\s*,\s*([}\]])', re.S)
 # Cap on the rejection reason fed back to the model: enough to name the failing
 # fields, bounded so a long pydantic error cannot bloat a paid prompt.
 _RETRY_REASON_MAX_CHARS = 300

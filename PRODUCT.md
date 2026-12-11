@@ -156,6 +156,9 @@ tool surface, small deps, MIT, publication-safe.
 | 238 | `validate --file a b --data -` re-verifies the JSONL rows `extract --file a b` printed, joined by `"id"` = path; missing row/file exits 3 (iter-152 A1; +10 cli.py, after #226) | High | Low | QUEUED |
 | 239 | A one-item array `[{...}]` or trailing-comma `{...,}` reply parses on call 1 in both stages: 2 paid calls → 1 per stage (iter-153 B1; parsing.py only, eval sha identical) | Med | Low | DONE (iter 153) |
 | 240 | Generator schema retry re-sends its rejected reply + reason, not the whole document (4 KB: 5.1 → 1.3 KB per retry); Critic retry keeps the source (iter-153 B3; live quality unmeasured) | Med | Med | QUEUED |
+| 241 | README §7 Generator/Critic bullets list call-1 reply shapes vs retried ones (Critic: one-key wrapper retried); guard runs each named shape through its stage (iter-154 B1) | Med | Low | DONE (iter 154) |
+| 242 | OPERATOR pin: `_TRAILING_COMMA_RE` closing quote optional + `re.S`: an unterminated escaped-quote string parses in linear time (160 KB 91 s → 0.007 s), same outcomes (iter-154 A1) | Med | Low | DONE (iter 154) |
+| 243 | Critic reply in a one-key wrapper (`{"critique": {...}}`) read on call 1 like the Generator; flips the #241 README sentence (iter-154 A3; schema.py +12, 0 reds; after #241) | Med | Low | QUEUED |
 
 ## Done ledger
 
@@ -275,3 +278,4 @@ _Spent DONE roadmap rows are archived verbatim in `PRODUCT_ARCHIVE.md`._
 - iter 151 — `extract --file a b --batch-concurrency N` runs files concurrently instead of refusing (#228)
 - iter 152 — One single-document CLI run path: blank refusal once, one `_run_single`; output byte-identical (#226)
 - iter 153 — `[{...}]` and trailing-comma `{...,}` replies parse on call 1: one paid call per stage, not two (#239)
+- iter 154 — README names call-1 vs retried reply shapes per stage, run by a guard; parse regex linear (#241, #242)

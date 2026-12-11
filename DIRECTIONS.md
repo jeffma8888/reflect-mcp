@@ -1,6 +1,16 @@
 # Foundry directions
 
 foundry directions -- reflect-mcp
+  iter-154
+    lenses: unknown
+    - Candidate A1 -- OPERATOR PIN: `_TRAILING_COMMA_RE` stops being quadratic on an unterminated string of escaped quotes (one-line regex fix, parsing.py:34)
+    - Candidate A2 -- A Generator reply that writes `invoice_number` as a JSON integer (`"invoice_number": 1001`) is read on call 1 as `"1001"`, not bought again with a second paid Generator call that re-sends the whole document plus 0.5 s
+    - Candidate A3 -- A Critic reply wrapped in one object key (`{"critique": {...}}`) or with `field_verdicts` keyed by field name is read on call 1, not bought again with a second paid Critic call that re-sends the document plus the extraction (roadmap #214, widened)
+    - Candidate A1 -- OPERATOR PIN: `_TRAILING_COMMA_RE` stops being quadratic on an unterminated string of escaped quotes (one-line regex fix, parsing.py:34)
+    - Candidate B1 -- README §7 says which reply shapes each stage reads on call 1 and which still cost a paid retry, and a test runs every shape the README names
+    - Candidate B2 -- The gate's null-flag rule is stated correctly where a reader looks: gate.py docstring, the gate.py:139 comment and the MCP `data`/`flagged_fields` description (roadmap #233 + #232, re-pitch with a new shipped counter-example)
+    winner: B1
+    ship: pending (not yet decided)
   iter-153
     lenses: simplification-and-deletion, performance-and-throughput
     - Candidate A1 -- One MCP tool path: `extract_tool` and `validate_tool` share `_run_tool(verb, …)`, which deletes `_build_pipeline` and `_with_raise_note` (tools.py 262 → 247, roadmap #86)
@@ -10,7 +20,7 @@ foundry directions -- reflect-mcp
     - Candidate B2 -- Opt-in `--fast-review`: once heuristics have already doomed a committed field, the run is `needs_review` whatever the Critic says, so skip the paid Critic call (roadmap #158, re-priced at HEAD)
     - Candidate B3 -- A Generator schema retry re-sends only its own rejected reply plus the reason, not the whole source document, so retry bytes stop growing with the document
     winner: B1
-    ship: pending (not yet decided)
+    ship: PUSHED 9e03544
   iter-152
     lenses: unknown
     - Candidate A1: `validate --file a b --data -` re-verifies the rows `extract --file a b` printed, joined by `"id"` = path
@@ -1150,4 +1160,4 @@ foundry directions -- reflect-mcp
     - Candidate B3 -- Eval as a console-script verb: `reflect-mcp eval`
     winner: B1
     ship: PUSHED 78ab8ff
-115 scouted iterations
+116 scouted iterations
