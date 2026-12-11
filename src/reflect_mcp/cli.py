@@ -11,15 +11,19 @@ from concurrent.futures import Future, ThreadPoolExecutor
 
 
 def _read_text(args: argparse.Namespace) -> str | None:
-    """Read the whole input. Delegates to ``_read_input_stream`` so single, batch
-    and validate share one set of input-error messages. Returns None on error."""
+    """Read the whole input via ``_read_input_stream`` so every path shares one set of
+    input-error messages; blank input is refused here, before any verb check. None on error."""
     stream = _read_input_stream(args)
     if stream is None:
         return None
     try:
-        return stream.read()
+        text = stream.read()
     finally:
         _close_input(stream)
+    if not text.strip():
+        print("Error: input is empty.", file=sys.stderr)
+        return None
+    return text
 
 
 def _build_gate_config(args: argparse.Namespace) -> "GateConfig | None":
@@ -187,26 +191,24 @@ def run_extract_from_args(args: argparse.Namespace) -> int:
     text = _read_text(args)
     if text is None:
         return 2
+    return _run_single(args, text)
 
-    if not text.strip():
-        print("Error: input is empty.", file=sys.stderr)
-        return 2
 
+def _run_single(args: argparse.Namespace, text: str, data: "InvoiceData | None" = None) -> int:
+    """Extract, or validate *data* when given: one exit contract for both verbs (0 ok, 1 review, 3 error)."""
     from reflect_mcp.pipeline import build_default_pipeline, salvage  # noqa: PLC0415
 
     try:
         pipeline_kwargs = _build_pipeline_kwargs(args)
+        if data is not None:  # validate builds no Generator; extract kwargs stay as before
+            pipeline_kwargs["generator_enabled"] = False
         pipeline = build_default_pipeline(**pipeline_kwargs)
-        result = pipeline.extract(text)
-    except Exception as exc:  # noqa: BLE001 - a Critic failure keeps its unverified ``data``
+        result = pipeline.extract(text) if data is None else pipeline.validate(text, data)
+    except Exception as exc:  # noqa: BLE001 - a started run's error carries its ``trace_id``, a Critic one its ``data``
         print(_error_json(str(exc), salvage(exc)))
         return 3
-
     print(json.dumps(result.model_dump(), indent=2))
-
-    if result.status == "ok":
-        return 0
-    return 1
+    return 0 if result.status == "ok" else 1
 
 
 def _run_jsonl_batch(args: argparse.Namespace, validate: bool = False) -> int:
@@ -268,10 +270,6 @@ def run_validate_from_args(args: argparse.Namespace) -> int:
     if text is None:
         return 2
 
-    if not text.strip():
-        print("Error: input is empty.", file=sys.stderr)
-        return 2
-
     try:
         data_dict = json.loads(args.data)
     except (ValueError, RecursionError) as exc:  # JSONDecodeError, a >4300-digit int, or nesting past the stack
@@ -280,7 +278,6 @@ def run_validate_from_args(args: argparse.Namespace) -> int:
 
     from pydantic import ValidationError  # noqa: PLC0415
 
-    from reflect_mcp.pipeline import build_default_pipeline, salvage  # noqa: PLC0415
     from reflect_mcp.schema import InvoiceData  # noqa: PLC0415
 
     try:
@@ -288,17 +285,4 @@ def run_validate_from_args(args: argparse.Namespace) -> int:
     except ValidationError as exc:
         print(f"Error: --data failed InvoiceData validation: {exc}", file=sys.stderr)
         return 2
-
-    try:
-        pipeline_kwargs = _build_pipeline_kwargs(args)
-        pipeline = build_default_pipeline(**pipeline_kwargs, generator_enabled=False)
-        result = pipeline.validate(text, data)
-    except Exception as exc:  # noqa: BLE001 - a started run's error carries its ``trace_id``
-        print(_error_json(str(exc), salvage(exc)))
-        return 3
-
-    print(json.dumps(result.model_dump(), indent=2))
-
-    if result.status == "ok":
-        return 0
-    return 1
+    return _run_single(args, text, data)

@@ -1,6 +1,16 @@
 # Foundry directions
 
 foundry directions -- reflect-mcp
+  iter-152
+    lenses: unknown
+    - Candidate A1: `validate --file a b --data -` re-verifies the rows `extract --file a b` printed, joined by `"id"` = path
+    - Candidate A2: the CLI uses the operator floor `REFLECT_FIELD_THRESHOLD` / `REFLECT_OVERALL_THRESHOLD` when a threshold flag is omitted (roadmap #178)
+    - Candidate A3: error rows and envelopes carry a machine-readable `failed_stage` (`generate` / `critique`), so a batch consumer can retry the right thing without parsing prose
+    - Candidate B1 -- One single-document run path in cli.py: `_read_text` refuses blank input once, and one `_run_single(args, text, data=None)` replaces the two copies of build → run → print → `0/1/3` (cli.py 304 → 286, roadmap #226 widened)
+    - Candidate B2 -- One date-label walk in heuristics: `_date_role_labels` and `_labelled_invoice_date` share `_labelled_date_tokens(line)` (heuristics.py 690 → 676, roadmap #225)
+    - Candidate B3 -- One cli.py size budget: a single `cli.py < 306` cap test replaces the 8 equality pins and the pin-about-pin checks that red on every cli.py edit (roadmap #76, tests-only)
+    winner: B1
+    ship: pending (not yet decided)
   iter-151
     lenses: hardening/DX, integration-and-adoption
     - Candidate A1 -- The document-count check stops reading a glued field label (`Invoice date-15 March 2024`, `Invoice total-10.00`, `Invoice tax-2.00`) as a second invoice number (roadmap #237)
@@ -10,7 +20,7 @@ foundry directions -- reflect-mcp
     - Candidate B2 -- `--mcp-config` warns on stderr when the server or provider SDK is not installed for the interpreter it names (roadmap #114)
     - Candidate B3 -- `extract --help` and `validate --help` state the 0/1/2/3 exit-code contract that scripts branch on (roadmap #98)
     winner: B1
-    ship: pending (not yet decided)
+    ship: PUSHED 8bf7972
   iter-150
     lenses: unknown
     - Candidate A1 -- OPERATOR PIN: the legacy `15 March 2024` shape reads again after a glued prefix (`Date-15 March 2024`, `Invoice date: Fri-15 March 2024`)
@@ -1130,4 +1140,4 @@ foundry directions -- reflect-mcp
     - Candidate B3 -- Eval as a console-script verb: `reflect-mcp eval`
     winner: B1
     ship: PUSHED 78ab8ff
-113 scouted iterations
+114 scouted iterations

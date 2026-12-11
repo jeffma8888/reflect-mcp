@@ -512,7 +512,7 @@ class TestEB9EvalAndPins:
 
     def test_cli_line_count_kept(self):
         lines = (REPO / "src" / "reflect_mcp" / "cli.py").read_text(encoding="utf-8").splitlines()
-        assert len(lines) == 304  # iter 81: 375 -> 306, duplicate parser builders deleted; iter 124: 306 -> 279, one shared batch pipeline; iter 145: 279 -> 281, batch text pre-check; iter 146: 281 -> 304, multi-file extract
+        assert len(lines) == 288  # iter 81: 375 -> 306, duplicate parser builders deleted; iter 124: 306 -> 279, one shared batch pipeline; iter 145: 279 -> 281, batch text pre-check; iter 146: 281 -> 304, multi-file extract; iter 152: 304 -> 288, one single-document run path
 
 
 # ---------------------------------------------------------------------------

@@ -143,7 +143,7 @@ tool surface, small deps, MIT, publication-safe.
 | 221 | Tests: one `_golden_pins.py` holds eval-stdout sha1/dataset sha256/row count; 13 sha-literal modules import it (iter-144 B2; 0 src) | Med | Low | QUEUED |
 | 222 | Explicit null `invoice_number` beside a line-start invoice-number label is flagged; refuse date/`N of M` captures (iter-144 A2) | High | Low | QUEUED |
 | 225 | One `_labelled_date_tokens(line)` walk shared by `_date_role_labels` + `_labelled_invoice_date` (iter-146 C2; −10 lines, 180k-case differential 0 diffs) | Low | Low | QUEUED |
-| 226 | `_read_text` refuses blank input once; both verbs `return 0 if ok else 1` (iter-146 C1; cli.py −9, 8 line-pin re-pins; pair with #76) | Low | Low | QUEUED |
+| 226 | `_read_text` refuses blank input once; one `_run_single` serves both verbs (iter-146 C1, iter-152 B1 widened; cli.py 304 → ≤290, 8 line-pin re-pins) | Low | Low | DONE (iter 152) |
 | 228 | Multi-file `extract --file a b --batch-concurrency N` runs on the batch thread pool, not a refusal loop (iter-151 B1; 8 files 2.0 → 0.5 s at N=4; 5 pins) | Med | Low | DONE (iter 151) |
 | 229 | `_check_date` passes its date tokens to `_check_date_order` instead of rescanning (iter-148 A2; −1 line, −16% heuristics CPU, 20k differential identical) | Low | Low | QUEUED |
 | 230 | Generator amount `"$ 1,234.50"` (symbol + one space) read on call 1, not a paid retry (iter-148 A3; 0 net lines, 4 iter130/135 scope re-pins) | Med | Low | QUEUED |
@@ -153,6 +153,7 @@ tool surface, small deps, MIT, publication-safe.
 | 234 | README Repository layout lists `tools.py` + `py.typed`; two-way tree-vs-disk guard (iter-149 A3; re-pitch of #93) | Low | Low | QUEUED |
 | 236 | Month-name dash shape refuses a `-NNN` tail like the numeric one (`Ref: 15-Mar-2024-003` stops grounding); fuzz the null arm first (iter-150 B2) | Med | Low | QUEUED |
 | 237 | Document-count check skips glued field labels (`Invoice date-15`, `Invoice total-10`) as invoice numbers: no false alarm on a correct `invoice_number` (iter-150 B3) | Med | Low | QUEUED |
+| 238 | `validate --file a b --data -` re-verifies the JSONL rows `extract --file a b` printed, joined by `"id"` = path; missing row/file exits 3 (iter-152 A1; +10 cli.py, after #226) | High | Low | QUEUED |
 
 ## Done ledger
 
@@ -270,3 +271,4 @@ _Spent DONE roadmap rows are archived verbatim in `PRODUCT_ARCHIVE.md`._
 - iter 149 — Month-name dates `15-Mar-2024`, `March 15th, 2024`, `Mar. 15, 2024` ground `invoice_date` (#216)
 - iter 150 — Legacy `15 March 2024` after a glued prefix (`Date-15 March 2024`) grounds again: no silent null (#235)
 - iter 151 — `extract --file a b --batch-concurrency N` runs files concurrently instead of refusing (#228)
+- iter 152 — One single-document CLI run path: blank refusal once, one `_run_single`; output byte-identical (#226)
