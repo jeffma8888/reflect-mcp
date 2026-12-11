@@ -493,20 +493,26 @@ def test_eb6_extract_refusals_name_file(files, argv):
     assert "--file" in line
 
 
+# iter 155 #238: several validate paths now join --data JSONL rows by "id", so an
+# id-less --data row and --batch are the refusals these arms still hit (exit 2).
+_ID_MSG = 'Error: --data line 1 needs a JSON object with a string "id".'
+_SEVERAL_MSG = "Error: several --file paths take no --batch, no '-' and no blank path."
+
+
 @pytest.mark.parametrize(
-    "argv",
+    ("argv", "expected"),
     [
-        ["validate", "--file", "a.txt", "c.txt", "--data", "{}"],
-        ["validate", "--file", "a.txt", "--file", "c.txt", "--data", json.dumps(CORRECT_EXTRACTION)],
-        ["validate", "--file", "a.txt", "c.txt", "--batch"],
-        ["validate", "--heuristics-only", "--file", "a.txt", "c.txt", "--data", "{}"],
+        (["validate", "--file", "a.txt", "c.txt", "--data", "{}"], _ID_MSG),
+        (["validate", "--file", "a.txt", "--file", "c.txt", "--data", json.dumps(CORRECT_EXTRACTION)], _ID_MSG),
+        (["validate", "--file", "a.txt", "c.txt", "--batch"], _SEVERAL_MSG),
+        (["validate", "--heuristics-only", "--file", "a.txt", "c.txt", "--data", "{}"], _ID_MSG),
     ],
 )
-def test_eb6_validate_refuses_several_paths(files, argv):
+def test_eb6_validate_refuses_several_paths(files, argv, expected):
     p, g, c = _pipe()
     rc, out, err = _main(p, argv)
     line = _assert_refusal(rc, out, err, g, c)
-    assert line == "Error: validate takes one --file path."
+    assert line == expected
 
 
 @pytest.mark.parametrize("n", ["2", "1"])
@@ -522,8 +528,8 @@ def test_eb6_refusals_via_subprocess_argv(files):
     cases = [
         (["extract", "--file", "a.txt", "c.txt", "--batch"], None),
         (["extract", "--file", "a.txt", "-"], None),
-        (["validate", "--heuristics-only", "--file", "a.txt", "c.txt", "--data", "{}"],
-         "Error: validate takes one --file path."),
+        (["validate", "--heuristics-only", "--file", "a.txt", "c.txt", "--batch"],
+         _SEVERAL_MSG),  # iter 155 #238: inline --data now joins by "id"; --batch is still refused
     ]
     for argv, exact in cases:
         r = _sub(argv, stdin=SOURCE, cwd=files)

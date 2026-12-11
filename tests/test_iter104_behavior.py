@@ -43,7 +43,7 @@ BATCH_TEXT = "ACME Corp Total: 250.00 USD"
 # after normalising argparse's 3.10 "optional arguments:" title to "options:".
 HELP_SHA256 = {
     "extract": "6b82e240478f528f7703f95824957cc3f4cc900283aae9be95e6d20a78b28fd1",  # iter 151: extract --help names several --file paths
-    "validate": "53144870f28d705bd4333dd7fdd6682293e4235151445171a5ebe7b8b37924f8",  # iter 146: --file FILE [FILE ...] (multi-file extract)
+    "validate": "86a9da42d90eec7b5bc97627d8c03afe533c433b3dc03d9e714c1c2931578e0a",  # iter 155 #238: validate --file takes several paths with --data -
 }
 
 

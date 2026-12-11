@@ -42,7 +42,7 @@ FIELDS = '{"vendor_name":"ACME CORP","total":108.5}'
 # after normalising argparse's 3.10 "optional arguments:" title to "options:".
 HELP_SHA256 = {
     "extract": "6b82e240478f528f7703f95824957cc3f4cc900283aae9be95e6d20a78b28fd1",  # iter 151: extract --help names several --file paths
-    "validate": "53144870f28d705bd4333dd7fdd6682293e4235151445171a5ebe7b8b37924f8",  # iter 146: --file FILE [FILE ...] (multi-file extract)
+    "validate": "86a9da42d90eec7b5bc97627d8c03afe533c433b3dc03d9e714c1c2931578e0a",  # iter 155 #238: validate --file takes several paths with --data -
     "": "6379969155d9616fd0ef04d5508fadbba9d0d6a92fd81e1cbca49a17be23927f",
 }
 
@@ -293,7 +293,7 @@ def _readme_section5() -> str:
 
 def test_eb10_readme_documents_data_dash_pipe():
     sec = _readme_section5()
-    hits = [p for p in sec.split("\n\n") if "--data -" in p]
+    hits = [p for p in sec.split("\n\n") if "--data -" in p and "several paths" not in p]  # iter 155 #238: skip the several-path join paragraph
     assert hits, "README section 5 must document `--data -`"
     para = hits[0]
     assert "| reflect-mcp validate --file invoice.txt --data -" in para

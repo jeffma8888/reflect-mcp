@@ -49,7 +49,7 @@ ECHO_ORDER = [
 ]
 # Measured on the pre-iter-97 product (same digest the iter-96 ship pinned).
 HEAD_FROZEN_EVAL_SHA256 = "9df9499d6aa3a9b96961beee122f3408e0c6477f485258e54d609030ac18a7f7"
-HEAD_CLI_LINES = 288  # iter 124: 306 -> 279, one shared batch pipeline; iter 145: 279 -> 281, batch empty/non-string text pre-check; iter 146: 281 -> 304, multi-file extract; iter 152: 304 -> 288, one single-document run path
+HEAD_CLI_LINES = 304  # iter 124: 306 -> 279, one shared batch pipeline; iter 145: 279 -> 281, batch empty/non-string text pre-check; iter 146: 281 -> 304, multi-file extract; iter 152: 304 -> 288, one single-document run path; iter 155 #238: 288 -> 304, validate several-path join
 HEAD_VERSION_STDOUT = "reflect-mcp 0.1.0\n"
 HEAD_BASE_DEPS = ["pydantic>=2.6"]
 HEAD_OPTIONAL_DEPS = {

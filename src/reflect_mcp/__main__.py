@@ -74,7 +74,7 @@ def _build_top_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def _add_common_args(parser: argparse.ArgumentParser) -> None:
+def _add_common_args(parser: argparse.ArgumentParser, several: str = "extract accepts several paths") -> None:
     """Add --file, threshold, and heuristics-only flags shared by extract and validate."""
     parser.add_argument(
         "--file",
@@ -82,7 +82,7 @@ def _add_common_args(parser: argparse.ArgumentParser) -> None:
         nargs="+",
         action=_FilePaths,
         default=None,
-        help="Path to a text file (default: read stdin); extract accepts several paths, one JSONL row each.",
+        help=f"Path to a text file (default: read stdin); {several}, one JSONL row each.",
     )
     parser.add_argument(
         "--field-threshold",
@@ -147,13 +147,13 @@ def _add_batch_args(parser: argparse.ArgumentParser, line_shape: str, requires: 
 
 def _populate_validate_parser(parser: argparse.ArgumentParser) -> None:
     """Add validate-specific arguments to *parser*."""
-    _add_common_args(parser)
+    _add_common_args(parser, 'several paths with --data - join the rows extract printed by "id"')
     parser.add_argument(
         "--data",
         dest="data",
         help="JSON string of pre-extracted fields to verify (required unless --batch).",
     )
-    _add_batch_args(parser, '{"text": "...", "data": {...}}')
+    _add_batch_args(parser, '{"text": "...", "data": {...}}', requires="--batch or several --file paths")
 
 
 def main() -> None:

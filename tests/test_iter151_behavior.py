@@ -423,7 +423,7 @@ def test_eb9_validate_refusal_text_unchanged(files):
     rc, out, err = _main(
         p, ["validate", "--file", "a.txt", "--data", "{}", "--batch-concurrency", "2"]
     )
-    assert _assert_refusal(rc, out, err, g, c) == OLD_MSG
+    assert _assert_refusal(rc, out, err, g, c) == NEW_MSG  # iter 155 #238: validate shares extract's -c refusal
 
 
 def _help(verb: str) -> str:
@@ -451,8 +451,8 @@ def _flag_help(text: str, flag: str = "--batch-concurrency") -> str:
 def test_eb9_validate_help_still_requires_batch_only():
     text = _help("validate")
     desc = _flag_help(text)
-    assert desc.endswith("Requires --batch."), desc
-    assert "several --file paths" not in text
+    # iter 155 #238: validate --file takes several paths, so its -c gate names them too.
+    assert desc.endswith("Requires --batch or several --file paths."), desc
 
 
 # --------------------------------------------------------------------- EB10

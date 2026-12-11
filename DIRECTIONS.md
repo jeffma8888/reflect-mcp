@@ -1,6 +1,16 @@
 # Foundry directions
 
 foundry directions -- reflect-mcp
+  iter-155
+    lenses: unknown
+    - Candidate A1 -- README §7 and the heuristics docstring say that text-field grounding is a substring match, so a truncated `invoice_number` grounds and `--heuristics-only` returns it as `ok`
+    - Candidate A2 -- `validate --help` stops advertising several `--file` paths that `validate` refuses with exit 2
+    - Candidate A3 -- The decision to send a JSON-number `invoice_number` (`1001`) back for a paid retry is written down where a reader of the reply-shape contract looks
+    - Candidate B1 -- `validate --file a b --data -` re-verifies the JSONL rows that `extract --file a b` printed, joined by `"id"` = path (roadmap #238)
+    - Candidate B2 -- Injection-only evidence: a field whose value appears only on a line addressed to the model ("ignore previous instructions", "note to the AI/assistant") is penalized, not returned as `ok` (roadmap #172)
+    - Candidate B3 -- Conflicting labels: when one role label carries two different values (`Total: 120.00` … `Total: 132.00`, or a CORRECTED block), the field is flagged whichever value the model picked (roadmap #167)
+    winner: B1
+    ship: pending (not yet decided)
   iter-154
     lenses: unknown
     - Candidate A1 -- OPERATOR PIN: `_TRAILING_COMMA_RE` stops being quadratic on an unterminated string of escaped quotes (one-line regex fix, parsing.py:34)
@@ -10,7 +20,7 @@ foundry directions -- reflect-mcp
     - Candidate B1 -- README §7 says which reply shapes each stage reads on call 1 and which still cost a paid retry, and a test runs every shape the README names
     - Candidate B2 -- The gate's null-flag rule is stated correctly where a reader looks: gate.py docstring, the gate.py:139 comment and the MCP `data`/`flagged_fields` description (roadmap #233 + #232, re-pitch with a new shipped counter-example)
     winner: B1
-    ship: pending (not yet decided)
+    ship: PUSHED 1783aad
   iter-153
     lenses: simplification-and-deletion, performance-and-throughput
     - Candidate A1 -- One MCP tool path: `extract_tool` and `validate_tool` share `_run_tool(verb, …)`, which deletes `_build_pipeline` and `_with_raise_note` (tools.py 262 → 247, roadmap #86)
@@ -1160,4 +1170,4 @@ foundry directions -- reflect-mcp
     - Candidate B3 -- Eval as a console-script verb: `reflect-mcp eval`
     winner: B1
     ship: PUSHED 78ab8ff
-116 scouted iterations
+117 scouted iterations

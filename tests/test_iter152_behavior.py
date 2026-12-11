@@ -342,7 +342,7 @@ def _cli_text() -> str:
 
 def test_eb9_cli_fewer_than_291_lines():
     n = len(_cli_text().splitlines())
-    assert n < 291, n
+    assert n < 305, n  # iter 155 #238: 288 -> 304 for the validate several-path join (was < 291)
 
 
 def test_eb9_literal_counts():

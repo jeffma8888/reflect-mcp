@@ -61,7 +61,7 @@ SCHEMA_PREFIX = "data failed InvoiceData validation:"
 
 # --- HEAD constants (measured on a `git archive HEAD` copy, pre-iter-68) ---
 HEAD_EVAL_STDOUT_SHA256 = "9df9499d6aa3a9b96961beee122f3408e0c6477f485258e54d609030ac18a7f7"
-HEAD_CLI_LINES = 288  # iter 75: re-pinned 360 -> 373 for the bounded 2N batch window; iter 78: 373 -> 375 for the BrokenPipeError catch; iter 81: 375 -> 306 for deleting the duplicate parser builders; iter 124: 306 -> 279 for sharing one batch pipeline across workers; iter 145: 279 -> 281 for the batch empty/non-string text pre-check; iter 146: 281 -> 304 for multi-file extract rows; iter 152: 304 -> 288 for one single-document run path
+HEAD_CLI_LINES = 304  # iter 75: re-pinned 360 -> 373 for the bounded 2N batch window; iter 78: 373 -> 375 for the BrokenPipeError catch; iter 81: 375 -> 306 for deleting the duplicate parser builders; iter 124: 306 -> 279 for sharing one batch pipeline across workers; iter 145: 279 -> 281 for the batch empty/non-string text pre-check; iter 146: 281 -> 304 for multi-file extract rows; iter 152: 304 -> 288 for one single-document run path; iter 155 #238: 288 -> 304 for the validate several-path join
 HEAD_RESULT_FIELDS = [
     "critic_summary", "data", "field_confidence", "field_provenance",
     "flagged_fields", "notes", "overall_confidence", "status", "trace_id",

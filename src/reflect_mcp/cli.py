@@ -29,11 +29,7 @@ def _read_text(args: argparse.Namespace) -> str | None:
 def _build_gate_config(args: argparse.Namespace) -> "GateConfig | None":
     from reflect_mcp.gate import GateConfig  # noqa: PLC0415
 
-    gate_kwargs: dict[str, float] = {}
-    if args.field_threshold is not None:
-        gate_kwargs["field_threshold"] = args.field_threshold
-    if args.overall_threshold is not None:
-        gate_kwargs["overall_threshold"] = args.overall_threshold
+    gate_kwargs = {k: v for k in ("field_threshold", "overall_threshold") if (v := getattr(args, k)) is not None}
     return GateConfig(**gate_kwargs) if gate_kwargs else None
 
 
@@ -56,11 +52,10 @@ def _read_input_stream(args: argparse.Namespace) -> "typing.TextIO | None":
         except OSError as exc:  # a directory or no permission is an input error (2), never a crash (1)
             print(f"Error: {'file not found' if isinstance(exc, FileNotFoundError) else 'cannot read file'}: {args.file}", file=sys.stderr)
             return None
-    else:
-        if sys.stdin is None or sys.stdin.isatty():  # None: fd 0 closed (cron/daemon) -> exit 2, not a crash
-            print("Error: no input provided. Pipe text to stdin or use --file.", file=sys.stderr)
-            return None
-        return sys.stdin
+    if sys.stdin is None or sys.stdin.isatty():  # None: fd 0 closed (cron/daemon) -> exit 2, not a crash
+        print("Error: no input provided. Pipe text to stdin or use --file.", file=sys.stderr)
+        return None
+    return sys.stdin
 
 
 def _close_input(stream: "typing.TextIO") -> None:
@@ -74,11 +69,7 @@ def _error_json(message: str, echo: dict[str, typing.Any] | None = None) -> str:
     return json.dumps({**(echo or {}), "status": "error", "error_message": message})
 
 
-def _process_one_line(
-    pipeline: "ReflectivePipeline",
-    raw_line: str,
-    validate: bool = False,
-) -> tuple[str, int]:
+def _process_one_line(pipeline: "ReflectivePipeline", raw_line: str, validate: bool = False) -> tuple[str, int]:
     """Extract (or *validate* the ``data`` of) one JSONL line -> (json_output, exit_code)."""
     line = raw_line.rstrip("\n\r")
     try:
@@ -108,19 +99,42 @@ def _process_one_line(
     return json.dumps({**echo, **result.model_dump()}), code
 
 
-def _file_row(pipeline: "ReflectivePipeline", path: str) -> tuple[str, int]:
-    """One multi-file ``extract`` row: the file runs as the batch line ``{"id": path, "text": ...}``.
+def _file_row(pipeline: "ReflectivePipeline", path: str, rows: "dict[str, dict[str, typing.Any]] | None" = None,
+              known: frozenset[str] = frozenset()) -> tuple[str, int]:
+    """One multi-file row: the file runs as the batch line ``{"id": path, "text": ...}``; validate
+    (*rows* given) adds the ``data`` of the ``--data`` row with that id, so it matches ``validate --batch``.
 
     A file that cannot be read is that file's error row (exit 3), not an abort,
     so one bad path in ``invoices/*.txt`` never hides the rows of the others.
     """
+    if rows is not None and (path not in rows or path not in known):  # a path with no row, or an orphan row
+        return _error_json(f"no --data row with id: {path}" if path not in rows else f"no --file path for id: {path}", {"id": path}), 3
     try:
         with open(path, encoding="utf-8") as handle:
             text = handle.read()
     except (OSError, UnicodeDecodeError) as exc:
         reason = "file not found" if isinstance(exc, FileNotFoundError) else "cannot read file"
         return _error_json(f"{reason}: {path}", {"id": path}), 3
-    return _process_one_line(pipeline, json.dumps({"id": path, "text": text}))
+    data = {k: v for k, v in rows[path].items() if k == "data"} if rows is not None else {}
+    return _process_one_line(pipeline, json.dumps({"id": path, "text": text, **data}), validate=rows is not None)
+
+
+def _data_rows(text: str) -> dict[str, dict[str, typing.Any]] | None:
+    """Index ``--data`` JSONL rows by ``"id"``; None (printed) refuses the run: a bad or repeated id joins no one file."""
+    rows: dict[str, dict[str, typing.Any]] = {}
+    for n, line in enumerate(text.removeprefix("\ufeff").split("\n"), 1):
+        if not line.strip():
+            continue
+        try:
+            row = json.loads(line)
+        except (ValueError, RecursionError):  # JSONDecodeError, a >4300-digit int, or nesting past the stack
+            row = None
+        if not isinstance(key := row.get("id") if isinstance(row, dict) else None, str) or key in rows:
+            bad = f"has two rows with id: {key}" if isinstance(key, str) else f'line {n} needs a JSON object with a string "id".'
+            print(f"Error: --data {bad}", file=sys.stderr)
+            return None
+        rows[key] = row
+    return rows
 
 
 def _windowed(pool: ThreadPoolExecutor, process: typing.Callable[[str], tuple[str, int]],
@@ -135,11 +149,8 @@ def _windowed(pool: ThreadPoolExecutor, process: typing.Callable[[str], tuple[st
         yield window.popleft().result()
 
 
-def _run_batch(
-    stream: typing.Iterable[str],
-    process: typing.Callable[[str], tuple[str, int]],
-    concurrency: int,
-) -> int:
+def _run_batch(stream: typing.Iterable[str], process: typing.Callable[[str], tuple[str, int]],
+               concurrency: int) -> int:
     """The one batch driver: print one result per non-blank line in input order.
 
     Serial uses builtin ``map`` so the stream is consumed lazily (line N is
@@ -223,8 +234,13 @@ def _run_jsonl_batch(args: argparse.Namespace, validate: bool = False) -> int:
     """
     from reflect_mcp.pipeline import build_default_pipeline  # noqa: PLC0415
 
-    paths = args.file if isinstance(args.file, list) else None  # multi-file extract: no stream to open
-    stream = paths or _read_input_stream(args)
+    paths = args.file if isinstance(args.file, list) else None  # several files: no stream to open
+    rows = _data_rows(args.data) if paths and validate else None  # validate joins each path to its row
+    if paths and validate and rows is None:
+        return 2
+    known = frozenset(paths or ())  # orphan row ids follow the paths, run as indices: a blank id is no blank line
+    keys = [*(paths or ()), *(i for i in rows or {} if i not in known)]
+    stream = [str(n) for n in range(len(keys))] or _read_input_stream(args)
     if stream is None:
         return 2
 
@@ -239,7 +255,7 @@ def _run_jsonl_batch(args: argparse.Namespace, validate: bool = False) -> int:
             return 3
 
         def process(raw_line: str) -> tuple[str, int]:
-            return _file_row(pipeline, raw_line) if paths else _process_one_line(pipeline, raw_line, validate)
+            return _file_row(pipeline, keys[int(raw_line)], rows, known) if paths else _process_one_line(pipeline, raw_line, validate)
 
         concurrency = args.batch_concurrency if args.batch_concurrency is not None else 1
         return _run_batch(stream, process, concurrency)
@@ -255,16 +271,16 @@ def run_validate(argv: list[str] | None = None) -> int:
 
 def run_validate_from_args(args: argparse.Namespace) -> int:
     """Run validate from a pre-parsed *args* namespace, return exit code."""
-    if args.batch_concurrency is not None and not args.batch:
-        print("Error: --batch-concurrency requires --batch.", file=sys.stderr)
+    if args.batch_concurrency is not None and not (args.batch or isinstance(args.file, list)):
+        print("Error: --batch-concurrency requires --batch or several --file paths.", file=sys.stderr)
         return 2
-    if isinstance(args.file, list):
-        print("Error: validate takes one --file path.", file=sys.stderr)
+    if isinstance(args.file, list) and (args.batch or any(p == "-" or not p.strip() for p in args.file)):
+        print("Error: several --file paths take no --batch, no '-' and no blank path.", file=sys.stderr)
         return 2
     if args.batch != (args.data is None):
         print("Error: validate needs exactly one of --data or --batch.", file=sys.stderr)
         return 2
-    if args.batch:
+    if args.batch or isinstance(args.file, list):  # several files: --data rows joined by "id"
         return _run_jsonl_batch(args, validate=True)
     text = _read_text(args)
     if text is None:

@@ -133,13 +133,19 @@ def _drop_mcp_config(help_text: str) -> str:
 def _drop_multi_file(help_text: str) -> str:
     """Undo iter 146's designed verb-help change: ``--file`` takes several paths.
 
-    Also undoes iter 151's: extract's -c gate names several --file paths (#228).
+    Also undoes iter 151's: extract's -c gate names several --file paths (#228),
+    and iter 155's (#238): validate's --file joins several paths to --data rows.
     """
     entry = ("  --file FILE [FILE ...]\n"
              "                        Path to a text file (default: read stdin); extract\n"
              "                        accepts several paths, one JSONL row each.\n")
+    validate_entry = ("  --file FILE [FILE ...]\n"  # iter 155 #238
+                      "                        Path to a text file (default: read stdin); several\n"
+                      "                        paths with --data - join the rows extract printed by\n"
+                      '                        "id", one JSONL row each.\n')
+    single = "  --file FILE           Path to a text file (default: read stdin).\n"
     return help_text.replace("[--file FILE [FILE ...]]", "[--file FILE]").replace(
-        entry, "  --file FILE           Path to a text file (default: read stdin).\n").replace(
+        entry, single).replace(validate_entry, single).replace(
         "1). Requires --batch or several --file paths.\n", "1). Requires --batch.\n")
 
 
@@ -148,6 +154,12 @@ _ITER151_REWORDED = {
     b"""    _add_batch_args(parser, '{"text": "..."}')""",
     b"def _add_batch_args(parser: argparse.ArgumentParser, line_shape: str) -> None:",
     b'        help="Number of concurrent workers for batch mode (default: 1). Requires --batch.",',
+}
+# iter 155 #238: validate passes its own --file help and -c gate, rewording three more lines.
+_ITER155_REWORDED = {
+    b"def _add_common_args(parser: argparse.ArgumentParser) -> None:",
+    b"    _add_common_args(parser)",
+    b"""    _add_batch_args(parser, '{"text": "...", "data": {...}}')""",
 }
 
 
@@ -367,6 +379,7 @@ class TestEB10ShippedSurface:
         base = [line for line in base if line != b'        help="Path to a text file (default: read stdin).",']
         # iter 151: extract --help names several --file paths (#228); the -c gate becomes a parameter.
         base = [line for line in base if line not in _ITER151_REWORDED]
+        base = [line for line in base if line not in _ITER155_REWORDED]  # iter 155 #238
         missing = [line for line in base if not any(line == w for w in wt)]
         assert missing == []
 
