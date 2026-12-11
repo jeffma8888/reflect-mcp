@@ -175,8 +175,8 @@ def run_extract(argv: list[str] | None = None) -> int:
 
 def run_extract_from_args(args: argparse.Namespace) -> int:
     """Run extract from a pre-parsed *args* namespace, return exit code."""
-    if args.batch_concurrency is not None and not args.batch:
-        print("Error: --batch-concurrency requires --batch.", file=sys.stderr)
+    if args.batch_concurrency is not None and not (args.batch or isinstance(args.file, list)):
+        print("Error: --batch-concurrency requires --batch or several --file paths.", file=sys.stderr)
         return 2
     if isinstance(args.file, list) and (args.batch or any(p == "-" or not p.strip() for p in args.file)):
         print("Error: several --file paths take no --batch, no '-' and no blank path.", file=sys.stderr)

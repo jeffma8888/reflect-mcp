@@ -60,7 +60,7 @@ FIELD_ENV = "REFLECT_FIELD_THRESHOLD"
 OVERALL_ENV = "REFLECT_OVERALL_THRESHOLD"
 
 # Measured on a `git archive HEAD` copy (c466b8c), COLUMNS=80.
-HEAD_EXTRACT_HELP_SHA256 = "4ff33c62ea9b9b159ce47b83bca205ca7e46ad0c16c0213c2de09eeb0f7e1a1a"  # iter 146: --file FILE [FILE ...] (multi-file extract)
+HEAD_EXTRACT_HELP_SHA256 = "6b82e240478f528f7703f95824957cc3f4cc900283aae9be95e6d20a78b28fd1"  # iter 151: extract --help names several --file paths
 HEAD_VALIDATE_HELP_SHA256 = "53144870f28d705bd4333dd7fdd6682293e4235151445171a5ebe7b8b37924f8"  # iter 146: --file FILE [FILE ...] (multi-file extract)
 # Frozen-subset eval stdout (re-measured on HEAD via tests._golden.frozen_eval).
 HEAD_FROZEN_EVAL_SHA256 = "9df9499d6aa3a9b96961beee122f3408e0c6477f485258e54d609030ac18a7f7"

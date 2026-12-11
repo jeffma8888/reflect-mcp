@@ -511,10 +511,11 @@ def test_eb6_validate_refuses_several_paths(files, argv):
 
 @pytest.mark.parametrize("n", ["2", "1"])
 def test_eb6_batch_concurrency_without_batch_message_kept(files, n):
+    # iter 151: several --file paths now run on the batch pool (#228), no refusal.
     p, g, c = _pipe()
     rc, out, err = _main(p, ["extract", "--file", "a.txt", "c.txt", "--batch-concurrency", n])
-    line = _assert_refusal(rc, out, err, g, c)
-    assert line == "Error: --batch-concurrency requires --batch."
+    assert rc == 0 and "Error:" not in err, err
+    assert [r["id"] for r in _rows(out)] == ["a.txt", "c.txt"]
 
 
 def test_eb6_refusals_via_subprocess_argv(files):

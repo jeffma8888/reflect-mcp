@@ -42,7 +42,7 @@ BATCH_TEXT = "ACME Corp Total: 250.00 USD"
 # Measured from a `git archive` export of the pre-change tree with COLUMNS=80,
 # after normalising argparse's 3.10 "optional arguments:" title to "options:".
 HELP_SHA256 = {
-    "extract": "4ff33c62ea9b9b159ce47b83bca205ca7e46ad0c16c0213c2de09eeb0f7e1a1a",  # iter 146: --file FILE [FILE ...] (multi-file extract)
+    "extract": "6b82e240478f528f7703f95824957cc3f4cc900283aae9be95e6d20a78b28fd1",  # iter 151: extract --help names several --file paths
     "validate": "53144870f28d705bd4333dd7fdd6682293e4235151445171a5ebe7b8b37924f8",  # iter 146: --file FILE [FILE ...] (multi-file extract)
 }
 

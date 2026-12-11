@@ -124,10 +124,10 @@ class _FilePaths(argparse.Action):
 def _populate_extract_parser(parser: argparse.ArgumentParser) -> None:
     """Add extract-specific arguments to *parser*."""
     _add_common_args(parser)
-    _add_batch_args(parser, '{"text": "..."}')
+    _add_batch_args(parser, '{"text": "..."}', requires="--batch or several --file paths")
 
 
-def _add_batch_args(parser: argparse.ArgumentParser, line_shape: str) -> None:
+def _add_batch_args(parser: argparse.ArgumentParser, line_shape: str, requires: str = "--batch") -> None:
     """Add --batch/--batch-concurrency; *line_shape* is the verb's JSONL record."""
     parser.add_argument(
         "--batch",
@@ -141,7 +141,7 @@ def _add_batch_args(parser: argparse.ArgumentParser, line_shape: str) -> None:
         dest="batch_concurrency",
         type=int,
         default=None,
-        help="Number of concurrent workers for batch mode (default: 1). Requires --batch.",
+        help=f"Number of concurrent workers for batch mode (default: 1). Requires {requires}.",
     )
 
 

@@ -1,6 +1,16 @@
 # Foundry directions
 
 foundry directions -- reflect-mcp
+  iter-151
+    lenses: hardening/DX, integration-and-adoption
+    - Candidate A1 -- The document-count check stops reading a glued field label (`Invoice date-15 March 2024`, `Invoice total-10.00`, `Invoice tax-2.00`) as a second invoice number (roadmap #237)
+    - Candidate A2 -- The month-name dash shape refuses a `-NNN` tail as the numeric dash shape already does, which closes a measured silent-wrong `invoice_date` (roadmap #236)
+    - Candidate A3 -- `uv run pytest -q` prints its pass/fail summary line again: drop the `addopts = "-q"` that turns every `-q` run into `-qq`
+    - Candidate B1 -- `extract --file a b --batch-concurrency N` runs a folder of invoices concurrently, instead of two refusals that point at each other (roadmap #228, new evidence: a dead-end on-ramp)
+    - Candidate B2 -- `--mcp-config` warns on stderr when the server or provider SDK is not installed for the interpreter it names (roadmap #114)
+    - Candidate B3 -- `extract --help` and `validate --help` state the 0/1/2/3 exit-code contract that scripts branch on (roadmap #98)
+    winner: B1
+    ship: pending (not yet decided)
   iter-150
     lenses: unknown
     - Candidate A1 -- OPERATOR PIN: the legacy `15 March 2024` shape reads again after a glued prefix (`Date-15 March 2024`, `Invoice date: Fri-15 March 2024`)
@@ -10,7 +20,7 @@ foundry directions -- reflect-mcp
     - Candidate B2 -- The month-name dash shape refuses a `-NNN` tail as the numeric dash shape does, so `Ref: 15-Mar-2024-003` stops grounding a 2024-03-15 date
     - Candidate B3 -- The document-count check stops reading a glued field label (`Invoice date-15 March 2024`, `Invoice total-10.00`, `Invoice due-30 days`) as a second invoice number
     winner: A1
-    ship: pending (not yet decided)
+    ship: PUSHED 8192a98
   iter-149
     lenses: new-capability
     - Candidate A1 -- The MCP `extract`/`validate` descriptions stop saying null means absent: a flagged field can carry `value: null` because the source labels a value the extraction left out
@@ -1120,4 +1130,4 @@ foundry directions -- reflect-mcp
     - Candidate B3 -- Eval as a console-script verb: `reflect-mcp eval`
     winner: B1
     ship: PUSHED 78ab8ff
-112 scouted iterations
+113 scouted iterations

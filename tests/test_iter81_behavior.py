@@ -131,12 +131,24 @@ def _drop_mcp_config(help_text: str) -> str:
 
 
 def _drop_multi_file(help_text: str) -> str:
-    """Undo iter 146's designed verb-help change: ``--file`` takes several paths."""
+    """Undo iter 146's designed verb-help change: ``--file`` takes several paths.
+
+    Also undoes iter 151's: extract's -c gate names several --file paths (#228).
+    """
     entry = ("  --file FILE [FILE ...]\n"
              "                        Path to a text file (default: read stdin); extract\n"
              "                        accepts several paths, one JSONL row each.\n")
     return help_text.replace("[--file FILE [FILE ...]]", "[--file FILE]").replace(
-        entry, "  --file FILE           Path to a text file (default: read stdin).\n")
+        entry, "  --file FILE           Path to a text file (default: read stdin).\n").replace(
+        "1). Requires --batch or several --file paths.\n", "1). Requires --batch.\n")
+
+
+# iter 151: the three __main__ lines reworded so only extract's -c help names several paths.
+_ITER151_REWORDED = {
+    b"""    _add_batch_args(parser, '{"text": "..."}')""",
+    b"def _add_batch_args(parser: argparse.ArgumentParser, line_shape: str) -> None:",
+    b'        help="Number of concurrent workers for batch mode (default: 1). Requires --batch.",',
+}
 
 
 @pytest.fixture(scope="module")
@@ -353,6 +365,8 @@ class TestEB10ShippedSurface:
         base = _git_show("src/reflect_mcp/__main__.py").splitlines()
         # iter 146: multi-file extract rewords the one --file help line (its designed change).
         base = [line for line in base if line != b'        help="Path to a text file (default: read stdin).",']
+        # iter 151: extract --help names several --file paths (#228); the -c gate becomes a parameter.
+        base = [line for line in base if line not in _ITER151_REWORDED]
         missing = [line for line in base if not any(line == w for w in wt)]
         assert missing == []
 
