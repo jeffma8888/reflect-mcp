@@ -1,6 +1,16 @@
 # Foundry directions
 
 foundry directions -- reflect-mcp
+  iter-153
+    lenses: simplification-and-deletion, performance-and-throughput
+    - Candidate A1 -- One MCP tool path: `extract_tool` and `validate_tool` share `_run_tool(verb, …)`, which deletes `_build_pipeline` and `_with_raise_note` (tools.py 262 → 247, roadmap #86)
+    - Candidate A2 -- One bool-refusing number type in schema.py: `_refuse_bool(what)` builds the `_Amount` and `_Grade` Annotated types that replace 3 `@field_validator` hooks plus the `_reject_bool_grade` helper (schema.py 183 → 165, roadmaps #126 + #205 merged)
+    - Candidate A3 -- One date-label walk in heuristics: `_labelled_date_tokens(line)` yields `(label, token)` for both `_date_role_labels` and `_labelled_invoice_date`, which frees 8 lines under the hard 690 cap (heuristics.py 690 → 682, roadmap #225)
+    - Candidate B1 -- A one-item JSON array reply (`[{...}]`) or a trailing comma (`{"total": 120.0,}`) is read on call 1 by both stages, instead of buying a second paid call that re-sends the whole document plus a 0.5 s sleep
+    - Candidate B2 -- Opt-in `--fast-review`: once heuristics have already doomed a committed field, the run is `needs_review` whatever the Critic says, so skip the paid Critic call (roadmap #158, re-priced at HEAD)
+    - Candidate B3 -- A Generator schema retry re-sends only its own rejected reply plus the reason, not the whole source document, so retry bytes stop growing with the document
+    winner: B1
+    ship: pending (not yet decided)
   iter-152
     lenses: unknown
     - Candidate A1: `validate --file a b --data -` re-verifies the rows `extract --file a b` printed, joined by `"id"` = path
@@ -10,7 +20,7 @@ foundry directions -- reflect-mcp
     - Candidate B2 -- One date-label walk in heuristics: `_date_role_labels` and `_labelled_invoice_date` share `_labelled_date_tokens(line)` (heuristics.py 690 → 676, roadmap #225)
     - Candidate B3 -- One cli.py size budget: a single `cli.py < 306` cap test replaces the 8 equality pins and the pin-about-pin checks that red on every cli.py edit (roadmap #76, tests-only)
     winner: B1
-    ship: pending (not yet decided)
+    ship: PUSHED c13522e
   iter-151
     lenses: hardening/DX, integration-and-adoption
     - Candidate A1 -- The document-count check stops reading a glued field label (`Invoice date-15 March 2024`, `Invoice total-10.00`, `Invoice tax-2.00`) as a second invoice number (roadmap #237)
@@ -1140,4 +1150,4 @@ foundry directions -- reflect-mcp
     - Candidate B3 -- Eval as a console-script verb: `reflect-mcp eval`
     winner: B1
     ship: PUSHED 78ab8ff
-114 scouted iterations
+115 scouted iterations

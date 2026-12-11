@@ -154,6 +154,8 @@ tool surface, small deps, MIT, publication-safe.
 | 236 | Month-name dash shape refuses a `-NNN` tail like the numeric one (`Ref: 15-Mar-2024-003` stops grounding); fuzz the null arm first (iter-150 B2) | Med | Low | QUEUED |
 | 237 | Document-count check skips glued field labels (`Invoice date-15`, `Invoice total-10`) as invoice numbers: no false alarm on a correct `invoice_number` (iter-150 B3) | Med | Low | QUEUED |
 | 238 | `validate --file a b --data -` re-verifies the JSONL rows `extract --file a b` printed, joined by `"id"` = path; missing row/file exits 3 (iter-152 A1; +10 cli.py, after #226) | High | Low | QUEUED |
+| 239 | A one-item array `[{...}]` or trailing-comma `{...,}` reply parses on call 1 in both stages: 2 paid calls → 1 per stage (iter-153 B1; parsing.py only, eval sha identical) | Med | Low | DONE (iter 153) |
+| 240 | Generator schema retry re-sends its rejected reply + reason, not the whole document (4 KB: 5.1 → 1.3 KB per retry); Critic retry keeps the source (iter-153 B3; live quality unmeasured) | Med | Med | QUEUED |
 
 ## Done ledger
 
@@ -272,3 +274,4 @@ _Spent DONE roadmap rows are archived verbatim in `PRODUCT_ARCHIVE.md`._
 - iter 150 — Legacy `15 March 2024` after a glued prefix (`Date-15 March 2024`) grounds again: no silent null (#235)
 - iter 151 — `extract --file a b --batch-concurrency N` runs files concurrently instead of refusing (#228)
 - iter 152 — One single-document CLI run path: blank refusal once, one `_run_single`; output byte-identical (#226)
+- iter 153 — `[{...}]` and trailing-comma `{...,}` replies parse on call 1: one paid call per stage, not two (#239)

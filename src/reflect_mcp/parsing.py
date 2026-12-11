@@ -16,6 +16,7 @@ made a systematic mistake repeats it when re-sent a byte-identical prompt.
 from __future__ import annotations
 
 import json
+import re
 import time
 from collections.abc import Callable
 from importlib import resources
@@ -29,6 +30,8 @@ from reflect_mcp.providers import LLMClient
 T = TypeVar("T")
 
 _RETRY_DELAY_SECONDS = 0.5
+# A comma after a value and before `}`/`]`; the string branch keeps `",}"` inside a value verbatim.
+_TRAILING_COMMA_RE = re.compile(r'("(?:\\.|[^"\\])*")|(?<=[\w"\]}.])\s*,\s*([}\]])')
 # Cap on the rejection reason fed back to the model: enough to name the failing
 # fields, bounded so a long pydantic error cannot bloat a paid prompt.
 _RETRY_REASON_MAX_CHARS = 300
@@ -85,16 +88,36 @@ def _first_json_object(text: str, pos: int = 0) -> str | None:
     return None
 
 
+_UNPARSED = object()
+
+
+def _one_object(obj: Any) -> Any:
+    """`[{...}]` is its one object: a one-item array would otherwise cost a paid retry."""
+    return obj[0] if isinstance(obj, list) and len(obj) == 1 and isinstance(obj[0], dict) else obj
+
+
+def _without_trailing_commas(cleaned: str) -> Any:
+    """Read `{"total": 1.0,}` on call 1; anything but an object stays `_UNPARSED` (old error path)."""
+    try:
+        obj = _one_object(json.loads(_TRAILING_COMMA_RE.sub(lambda m: m[1] or m[2], cleaned)))
+    except (ValueError, RecursionError):
+        return _UNPARSED
+    return obj if isinstance(obj, dict) else _UNPARSED
+
+
 def parse_json_object(text: str) -> dict[str, Any]:
     """Best-effort parse of a JSON object from raw model output.
 
     A malformed first balanced object yields to the first later top-level one that decodes
     (an unbalanced segment ends the walk); an over-long int or over-deep nesting is a ParseError, so it is retried.
+    A one-item array `[{...}]` or an object with trailing commas `{...,}` parses as that object: no paid retry.
     """
     cleaned = _strip_code_fences(text)
     try:
-        obj = json.loads(cleaned)
+        obj = _one_object(json.loads(cleaned))
     except (ValueError, RecursionError):  # JSONDecodeError, a >4300-digit int, or nesting past the stack
+        obj = _without_trailing_commas(cleaned)
+    if obj is _UNPARSED:
         candidate = _first_json_object(cleaned)
         if candidate is None:
             raise ParseError(f"No JSON object found in model output: {text[:200]!r}")
